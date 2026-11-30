@@ -1,94 +1,147 @@
-// Onglet Sécurité du dashboard Admin : rapport d'audit / pentest.
-import { useCallback, useEffect, useState } from 'react';
+// Onglet Sécurité du dashboard Admin : terminal d'audit et de remédiation.
+// Aucune carte : une console avec saisie, historique et sortie colorée.
+import { useEffect, useRef, useState } from 'react';
 import api, { messageErreur } from '../../api/axios';
-import Card from '../../components/Card';
-import Button from '../../components/Button';
-import Badge from '../../components/Badge';
-import StatCard from '../../components/StatCard';
-import { IconShield, IconAlert, IconClock } from '../../layouts/sidebarIcons';
 
-const GRAVITE_COULEUR = { CRITIQUE: 'rouge', ELEVE: 'rouge', MOYEN: 'jaune', FAIBLE: 'bleu', INFO: 'vert' };
-const STATUT_COULEUR = { OUVERT: 'rouge', RISQUE_ACCEPTE: 'jaune', CORRIGE: 'vert' };
-const FILTRES = ['TOUS', 'CRITIQUE', 'ELEVE', 'MOYEN', 'FAIBLE', 'INFO'];
+const COULEURS = {
+  info: '#c9d1d9',
+  ok: '#3fb950',
+  warn: '#d29922',
+  error: '#f85149',
+  cmd: '#58a6ff',
+};
+
+const BANNER = [
+  { type: 'ok', text: 'School Vie Security Shell v1.0 — session Administrateur' },
+  { type: 'info', text: 'Commandes whitelistées uniquement. Tapez `help` pour la liste.' },
+  { type: 'warn', text: 'Les commandes `fix:` et `deploy:restart` demandent une confirmation. Tout est journalisé.' },
+];
 
 export default function Securite() {
-  const [rapport, setRapport] = useState(null);
-  const [erreur, setErreur] = useState('');
-  const [chargement, setChargement] = useState(true);
-  const [filtre, setFiltre] = useState('TOUS');
+  const [lignes, setLignes] = useState(BANNER);
+  const [commande, setCommande] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const [historique, setHistorique] = useState([]);
+  const [indexHistorique, setIndexHistorique] = useState(-1);
+  const sortieRef = useRef(null);
+  const champRef = useRef(null);
 
-  const charger = useCallback(() => {
-    setChargement(true);
-    setErreur('');
-    api.get('/admin/securite')
-      .then(({ data }) => setRapport(data))
-      .catch((err) => setErreur(messageErreur(err, 'Audit de sécurité indisponible.')))
-      .finally(() => setChargement(false));
-  }, []);
+  useEffect(() => {
+    if (sortieRef.current) sortieRef.current.scrollTop = sortieRef.current.scrollHeight;
+  }, [lignes]);
 
-  useEffect(() => { charger(); }, [charger]);
+  const envoyer = async (e) => {
+    e?.preventDefault();
+    const saisie = commande.trim();
+    if (!saisie || envoi) return;
+    setCommande('');
+    setIndexHistorique(-1);
+    setHistorique((h) => [...h.slice(-49), saisie]);
 
-  const constats = (rapport?.constats || []).filter((c) => filtre === 'TOUS' || c.gravite === filtre);
+    if (saisie === 'clear') {
+      setLignes([]);
+      return;
+    }
+    setLignes((l) => [...l, { type: 'cmd', text: `admin@school-vie:~$ ${saisie}` }]);
+    setEnvoi(true);
+    try {
+      const { data } = await api.post('/admin/securite/terminal', { commande: saisie });
+      if (data.lignes?.some((l) => l.type === 'clear')) {
+        setLignes([]);
+      } else {
+        setLignes((l) => [...l, ...(data.lignes || [])]);
+      }
+    } catch (err) {
+      setLignes((l) => [...l, { type: 'error', text: messageErreur(err, 'Commande impossible.') }]);
+    } finally {
+      setEnvoi(false);
+      champRef.current?.focus();
+    }
+  };
+
+  const navigationClavier = (e) => {
+    if (e.key === 'ArrowUp' && historique.length) {
+      e.preventDefault();
+      const i = indexHistorique < 0 ? historique.length - 1 : Math.max(0, indexHistorique - 1);
+      setIndexHistorique(i);
+      setCommande(historique[i]);
+    } else if (e.key === 'ArrowDown' && indexHistorique >= 0) {
+      e.preventDefault();
+      const i = indexHistorique + 1;
+      if (i >= historique.length) { setIndexHistorique(-1); setCommande(''); }
+      else { setIndexHistorique(i); setCommande(historique[i]); }
+    } else if (e.key === 'l' && e.ctrlKey) {
+      e.preventDefault();
+      setLignes([]);
+    }
+  };
 
   return (
     <>
-      <h1 className="page-titre">Sécurité — audit &amp; pentest</h1>
+      <h1 className="page-titre">Sécurité — terminal</h1>
       <p className="text-doux mb-4">
-        Contrôles automatiques et tests non destructifs exécutés sur l’API, la SPA, la base et le déploiement.
-        Le rapport est généré à la demande ; aucun secret n’est exposé.
+        Console d’audit : connexions, sessions, journal, scans de vulnérabilités et corrections.
+        Les commandes sensibles exigent une confirmation et sont tracées dans le journal d’activités.
       </p>
 
-      <div className="page-actions mb-4">
-        <Button variant="secondary" onClick={charger} disabled={chargement}>
-          {chargement ? 'Audit en cours…' : 'Relancer l’audit'}
-        </Button>
+      <div
+        onClick={() => champRef.current?.focus()}
+        style={{
+          background: '#0d1117',
+          color: '#c9d1d9',
+          borderRadius: 8,
+          border: '1px solid #30363d',
+          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+          fontSize: 13,
+          lineHeight: 1.5,
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ background: '#161b22', padding: '8px 14px', borderBottom: '1px solid #30363d', color: '#8b949e', fontSize: 12 }}>
+          ● ● ● &nbsp; security-shell — admin@school-vie
+        </div>
+        <div
+          ref={sortieRef}
+          style={{ height: 'min(62vh, 620px)', overflowY: 'auto', padding: 14, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+          role="log"
+          aria-live="polite"
+        >
+          {lignes.map((l, i) => (
+            <div key={`${i}-${l.text}`} style={{ color: COULEURS[l.type] || COULEURS.info, marginBottom: l.type === 'cmd' ? 6 : 0 }}>
+              {l.text || '\u00a0'}
+            </div>
+          ))}
+          {envoi && <div style={{ color: '#8b949e' }}>… exécution…</div>}
+        </div>
+        <form onSubmit={envoyer} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderTop: '1px solid #30363d', background: '#161b22' }}>
+          <span style={{ color: '#3fb950' }}>admin@school-vie:~$</span>
+          <input
+            ref={champRef}
+            autoFocus
+            value={commande}
+            onChange={(e) => setCommande(e.target.value)}
+            onKeyDown={navigationClavier}
+            placeholder="tapez help"
+            aria-label="Commande du terminal sécurité"
+            style={{
+              flex: 1,
+              background: 'transparent',
+              border: 'none',
+              outline: 'none',
+              color: '#c9d1d9',
+              fontFamily: 'inherit',
+              fontSize: 13,
+            }}
+          />
+          <button type="submit" disabled={envoi || !commande.trim()} style={{ background: '#238636', color: '#fff', border: 'none', borderRadius: 5, padding: '4px 10px', cursor: 'pointer' }}>
+            Entrée
+          </button>
+        </form>
       </div>
 
-      {erreur && <div className="auth-erreur mb-4" role="alert">{erreur}</div>}
-      {chargement && !rapport && <div className="spinner" />}
-
-      {rapport && (
-        <>
-          <div className="grid-4 mb-4">
-            <StatCard label="Constats" valeur={rapport.resume.total} detail="au total"><IconShield /></StatCard>
-            <StatCard label="Critiques" valeur={rapport.resume.critique} detail="à traiter en priorité" tonalite="rouge"><IconAlert /></StatCard>
-            <StatCard label="Élevés" valeur={rapport.resume.eleve} tonalite="jaune"><IconAlert /></StatCard>
-            <StatCard label="Ouverts" valeur={rapport.resume.ouverts} detail={`${rapport.resume.corriges} contrôles OK`} tonalite="vert"><IconClock /></StatCard>
-          </div>
-
-          <Card titre="Périmètre et méthodes">
-            <p className="text-doux mb-2"><strong>Périmètre :</strong> {rapport.portee}</p>
-            <p className="text-doux mb-2"><strong>Généré le :</strong> {new Date(rapport.genereLe).toLocaleString('fr-FR')}</p>
-            <p className="text-doux">{rapport.methodes.join(' · ')}</p>
-          </Card>
-
-          <Card titre="Constats" className="mt-6">
-            <div className="flex gap-2 mb-4" style={{ flexWrap: 'wrap' }}>
-              {FILTRES.map((f) => (
-                <Button key={f} variant={filtre === f ? 'primary' : 'secondary'} size="sm" onClick={() => setFiltre(f)}>{f}</Button>
-              ))}
-            </div>
-
-            {constats.length === 0 && <p className="text-doux">Aucun constat pour ce filtre.</p>}
-
-            <div className="grid-2">
-              {constats.map((c) => (
-                <div key={c.id} className="card" style={{ borderLeft: `4px solid ${c.gravite === 'CRITIQUE' ? '#b91c1c' : c.gravite === 'ELEVE' ? '#ea580c' : c.gravite === 'MOYEN' ? '#d97706' : c.gravite === 'FAIBLE' ? '#2563eb' : '#16a34a'}` }}>
-                  <div className="flex-between mb-2">
-                    <strong>{c.id} — {c.titre}</strong>
-                    <Badge couleur={GRAVITE_COULEUR[c.gravite] || 'gris'}>{c.gravite}</Badge>
-                  </div>
-                  <p className="text-doux mb-2"><em>{c.categorie}</em></p>
-                  <p className="mb-2">{c.description}</p>
-                  <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, background: 'var(--fond-leger, #f5f5f5)', padding: 10, borderRadius: 6 }}>{c.preuve}</pre>
-                  <p className="mb-2"><strong>Remédiation :</strong> {c.recommandation}</p>
-                  <Badge couleur={STATUT_COULEUR[c.statut] || 'gris'}>{c.statut}</Badge>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </>
-      )}
+      <p className="text-doux mt-4" style={{ fontSize: 12 }}>
+        Raccourcis : Flèche ↑ / ↓ pour l’historique · Ctrl+L pour effacer. Aucune commande OS arbitraire n’est acceptée.
+      </p>
     </>
   );
 }

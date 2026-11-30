@@ -64,6 +64,13 @@ router.get('/journal/filtres', journal.filtres);
 
 /* Audit de sécurité / pentest (onglet Sécurité du dashboard Admin) */
 router.get('/securite', securite.rapport);
+router.post('/securite/terminal', (req, res, next) => {
+  const commande = req.body?.commande;
+  if (typeof commande !== 'string' || commande.length > 200) {
+    return res.status(400).json({ message: 'Commande invalide (200 caractères maximum).', code: 'COMMANDE_INVALIDE' });
+  }
+  next();
+}, securite.executerCommande);
 
 /* Tableau de bord */
 router.get('/dashboard', settings.dashboardAdmin);
