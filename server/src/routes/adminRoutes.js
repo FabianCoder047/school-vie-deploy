@@ -5,6 +5,7 @@ const comptes = require('../controllers/accountsController');
 const settings = require('../controllers/settingsAndDashboardController');
 const sauvegarde = require('../controllers/sauvegardeController');
 const journal = require('../controllers/journalController');
+const securite = require('../controllers/securiteController');
 const { validate } = require('../middlewares/validate');
 const { uploadBackupMemory, multerErrorHandler } = require('../middlewares/upload');
 const {
@@ -60,6 +61,9 @@ router.post('/sauvegardes/restaurer', (req, res, next) => {
 /* Journal d'activités — tout le monde (lecture paginée, filtres) */
 router.get('/journal', journal.lister);
 router.get('/journal/filtres', journal.filtres);
+
+/* Audit de sécurité / pentest (onglet Sécurité du dashboard Admin) */
+router.get('/securite', securite.rapport);
 
 /* Tableau de bord */
 router.get('/dashboard', settings.dashboardAdmin);

@@ -19,6 +19,7 @@ export const SIDEBAR_MENUS = {
     { label: 'Directeurs', to: '/admin/directeurs', icone: IconShield },
     { label: 'Sauvegardes', to: '/admin/sauvegardes', icone: IconSave },
     { label: 'Journal d’activités', to: '/admin/journal', icone: IconClock },
+    { label: 'Sécurité', to: '/admin/securite', icone: IconShield },
     { label: 'Maintenance', to: '/admin/maintenance', icone: IconMaintenance },
     { label: 'Communiqués', to: '/communiques', icone: IconMessage },
     { label: 'Mon profil', to: '/profil', icone: IconUser },

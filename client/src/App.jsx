@@ -38,6 +38,7 @@ import MonEmploiDuTemps from './pages/professeur/MonEmploiDuTemps';
 import Periodes from './pages/directeur/Periodes';
 import EmploiDuTemps from './pages/directeur/EmploiDuTemps';
 import Sauvegardes from './pages/admin/Sauvegardes';
+import Securite from './pages/admin/Securite';
 import Journal from './pages/admin/Journal';
 import ListeRenvoi from './pages/comptable/ListeRenvoi';
 import CommuniquesLecture from './pages/_shared/CommuniquesLecture';
@@ -141,6 +142,7 @@ export default function App() {
         <Route path="directeur/periodes" element={<ProtectedRoute roles={['DIRECTEUR']}><Periodes /></ProtectedRoute>} />
         <Route path="directeur/edt" element={<ProtectedRoute roles={['DIRECTEUR']}><EmploiDuTemps /></ProtectedRoute>} />
         <Route path="admin/sauvegardes" element={<ProtectedRoute roles={['ADMIN']}><Sauvegardes /></ProtectedRoute>} />
+        <Route path="admin/securite" element={<ProtectedRoute roles={['ADMIN']}><Securite /></ProtectedRoute>} />
         <Route path="admin/journal" element={<ProtectedRoute roles={['ADMIN']}><Journal /></ProtectedRoute>} />
         <Route path="admin/maintenance" element={<ProtectedRoute roles={['ADMIN']}><MaintenanceAdmin /></ProtectedRoute>} />
         <Route path="profil" element={<ProtectedRoute><ProfilPage /></ProtectedRoute>} />

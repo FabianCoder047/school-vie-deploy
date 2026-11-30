@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip, Legend } from 'chart.js';
+import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import Card from '../../components/Card';
 import StatCard from '../../components/StatCard';
@@ -70,6 +71,11 @@ export default function DashboardAdmin() {
             }}
           />
         </div>
+      </Card>
+
+      <Card titre="Sécurité" className="mt-6">
+        <p className="text-doux mb-4">Audit de sécurité et pentest de l’application : dépendances, contrôles d’accès, configuration et déploiement.</p>
+        <Link className="btn btn-secondary" to="/admin/securite">Ouvrir l’onglet Sécurité</Link>
       </Card>
     </>
   );
