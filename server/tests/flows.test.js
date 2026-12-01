@@ -382,6 +382,14 @@ test('Secrétaire : créer une matière + affectations (délégation par défaut
   assert.ok(logs.length >= 1, 'la création de matière doit être journalisée');
 });
 
+test('Doublon de matière : 409 MATIERE_DOUBLON (au lieu de 500)', async () => {
+  const doublon = await agent.post('/api/secretaire/subjects')
+    .set('Authorization', `Bearer ${state.secretaireToken}`)
+    .send({ nom: 'Français délégué', code: 'FRD' });
+  assert.equal(doublon.status, 409, JSON.stringify(doublon.body));
+  assert.equal(doublon.body.code, 'MATIERE_DOUBLON');
+});
+
 test('Directeur : il crée une année, délègue aux autres tâches, et tout est journalisé', async () => {
   const annee = await agent.post('/api/directeur/annees-academiques')
     .set('Authorization', `Bearer ${state.directeurToken}`)

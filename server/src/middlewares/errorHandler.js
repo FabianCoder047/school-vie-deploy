@@ -11,6 +11,17 @@ function errorHandler(err, req, res, _next) {
     if (err.errors) body.errors = err.errors;
     return res.status(err.status || 500).json(body);
   }
+  // Contrainte d'unicité MySQL (1062) : un doublon est un conflit métier,
+  // jamais une erreur interne. Les services les plus fréquents fournissent
+  // un message spécifique ; ce filet couvre tous les autres (matricule,
+  // numéro de reçu, période, note, séance d'appel, frais, tuteur…).
+  if (err?.code === 'ER_DUP_ENTRY') {
+    logger.warn('Conflit de doublon', { message: err.message, path: req?.path });
+    return res.status(409).json({
+      message: 'Une ressource avec ces informations existe déjà.',
+      code: 'DOUBLON_DONNEES',
+    });
+  }
   if (err?.type === 'entity.too.large') {
     return res.status(413).json({ message: 'Requête trop volumineuse.' });
   }

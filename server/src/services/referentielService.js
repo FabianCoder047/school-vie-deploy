@@ -7,11 +7,21 @@ const subjectRepo = require('../repositories/subjectRepository');
 const yearRepo = require('../repositories/academicYearRepository');
 const { log: audit } = require('../repositories/auditRepository');
 
+/** Transforme une violation d'unicité MySQL en conflit explicite (409). */
+async function sansDoublon(promise, message, code) {
+  try {
+    return await promise;
+  } catch (err) {
+    if (err?.code === 'ER_DUP_ENTRY') throw ApiError.conflict(message, code);
+    throw err;
+  }
+}
+
 /* ===== CYCLES ===== */
 async function listerCycles(query) { return cycleRepo.list(query); }
 
 async function creerCycle(data, actorId, ip) {
-  const cycle = await cycleRepo.create(data);
+  const cycle = await sansDoublon(cycleRepo.create(data), 'Un cycle avec ce nom existe déjà.', 'CYCLE_DOUBLON');
   await audit({ userId: actorId, action: 'CREATE', entity: 'cycles', entityId: cycle.id, newValues: data, ipAddress: ip });
   return cycle;
 }
@@ -19,7 +29,7 @@ async function creerCycle(data, actorId, ip) {
 async function modifierCycle(id, data, actorId, ip) {
   const existant = await cycleRepo.findById(id);
   if (!existant) throw ApiError.notFound('Cycle introuvable.');
-  const cycle = await cycleRepo.update(id, data);
+  const cycle = await sansDoublon(cycleRepo.update(id, data), 'Un cycle avec ce nom existe déjà.', 'CYCLE_DOUBLON');
   await audit({ userId: actorId, action: 'UPDATE', entity: 'cycles', entityId: id, oldValues: existant, newValues: data, ipAddress: ip });
   return cycle;
 }
@@ -43,7 +53,7 @@ async function listerToutesLesClasses() { return classRepo.listAll(); }
 async function creerClasse(data, actorId, ip) {
   const cycle = await cycleRepo.findById(data.cycle_id);
   if (!cycle) throw ApiError.badRequest('Cycle introuvable.', 'CYCLE_NOT_FOUND');
-  const classe = await classRepo.create(data);
+  const classe = await sansDoublon(classRepo.create(data), 'Une classe avec ce nom existe déjà dans ce cycle.', 'CLASSE_DOUBLON');
   await audit({ userId: actorId, action: 'CREATE', entity: 'classes', entityId: classe.id, newValues: data, ipAddress: ip });
   return classe;
 }
@@ -53,7 +63,7 @@ async function modifierClasse(id, data, actorId, ip) {
   if (!existant) throw ApiError.notFound('Classe introuvable.');
   const cycle = await cycleRepo.findById(data.cycle_id);
   if (!cycle) throw ApiError.badRequest('Cycle introuvable.', 'CYCLE_NOT_FOUND');
-  const classe = await classRepo.update(id, data);
+  const classe = await sansDoublon(classRepo.update(id, data), 'Une classe avec ce nom existe déjà dans ce cycle.', 'CLASSE_DOUBLON');
   await audit({ userId: actorId, action: 'UPDATE', entity: 'classes', entityId: id, oldValues: existant, newValues: data, ipAddress: ip });
   return classe;
 }
@@ -80,7 +90,7 @@ async function listerMatieres(query) { return subjectRepo.list(query); }
 async function listerToutesLesMatieres() { return subjectRepo.listAll(); }
 
 async function creerMatiere(data, actorId, ip) {
-  const matiere = await subjectRepo.create(data);
+  const matiere = await sansDoublon(subjectRepo.create(data), 'Une matière avec ce nom existe déjà.', 'MATIERE_DOUBLON');
   await audit({ userId: actorId, action: 'CREATE', entity: 'subjects', entityId: matiere.id, newValues: data, ipAddress: ip });
   return matiere;
 }
@@ -88,7 +98,7 @@ async function creerMatiere(data, actorId, ip) {
 async function modifierMatiere(id, data, actorId, ip) {
   const existant = await subjectRepo.findById(id);
   if (!existant) throw ApiError.notFound('Matière introuvable.');
-  const matiere = await subjectRepo.update(id, data);
+  const matiere = await sansDoublon(subjectRepo.update(id, data), 'Une matière avec ce nom existe déjà.', 'MATIERE_DOUBLON');
   await audit({ userId: actorId, action: 'UPDATE', entity: 'subjects', entityId: id, oldValues: existant, newValues: data, ipAddress: ip });
   return matiere;
 }
@@ -114,7 +124,7 @@ async function creerAnnee(data, actorId, ip) {
   if (String(data.date_fin) <= String(data.date_debut)) {
     throw ApiError.badRequest('La date de fin doit être postérieure à la date de début.', 'YEAR_DATES_INVALID');
   }
-  const annee = await yearRepo.create(data);
+  const annee = await sansDoublon(yearRepo.create(data), 'Une année académique avec ce libellé existe déjà.', 'ANNEE_DOUBLON');
   await audit({ userId: actorId, action: 'CREATE', entity: 'academic_years', entityId: annee.id, newValues: data, ipAddress: ip });
   return annee;
 }
@@ -125,7 +135,7 @@ async function modifierAnnee(id, data, actorId, ip) {
   if (String(data.date_fin) <= String(data.date_debut)) {
     throw ApiError.badRequest('La date de fin doit être postérieure à la date de début.', 'YEAR_DATES_INVALID');
   }
-  const annee = await yearRepo.update(id, data);
+  const annee = await sansDoublon(yearRepo.update(id, data), 'Une année académique avec ce libellé existe déjà.', 'ANNEE_DOUBLON');
   await audit({ userId: actorId, action: 'UPDATE', entity: 'academic_years', entityId: id, oldValues: existant, newValues: data, ipAddress: ip });
   return annee;
 }
