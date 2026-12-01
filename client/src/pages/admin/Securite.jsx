@@ -1,6 +1,6 @@
 // Onglet Sécurité du dashboard Admin : terminal d'audit et de remédiation.
 // Aucune carte : une console avec saisie, historique et sortie colorée.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import api, { messageErreur } from '../../api/axios';
 
 const COULEURS = {
@@ -23,12 +23,24 @@ export default function Securite() {
   const [envoi, setEnvoi] = useState(false);
   const [historique, setHistorique] = useState([]);
   const [indexHistorique, setIndexHistorique] = useState(-1);
+  const [rapport, setRapport] = useState(null);
+  const [erreurRapport, setErreurRapport] = useState('');
   const sortieRef = useRef(null);
   const champRef = useRef(null);
+
+  const chargerRapport = useCallback(() => {
+    api.get('/admin/securite')
+      .then(({ data }) => setRapport(data))
+      .catch((err) => setErreurRapport(messageErreur(err, 'Audit indisponible.')));
+  }, []);
+
+  useEffect(() => { chargerRapport(); }, [chargerRapport]);
 
   useEffect(() => {
     if (sortieRef.current) sortieRef.current.scrollTop = sortieRef.current.scrollHeight;
   }, [lignes]);
+
+  const restants = (rapport?.constats || []).filter((c) => c.statut !== 'CORRIGE');
 
   const envoyer = async (e) => {
     e?.preventDefault();
@@ -83,6 +95,43 @@ export default function Securite() {
         Console d’audit : connexions, sessions, journal, scans de vulnérabilités et corrections.
         Les commandes sensibles exigent une confirmation et sont tracées dans le journal d’activités.
       </p>
+
+      {erreurRapport && (
+        <div className="auth-erreur mb-4" role="alert">{erreurRapport}</div>
+      )}
+
+      {restants.length > 0 && (
+        <div
+          role="alert"
+          className="mb-4"
+          style={{
+            background: '#7f1d1d',
+            color: '#fee2e2',
+            border: '2px solid #ef4444',
+            borderRadius: 8,
+            padding: '12px 16px',
+          }}
+        >
+          <div className="flex-between mb-2">
+            <strong style={{ color: '#fff' }}>⚠ Vulnérabilités restantes — {restants.length}</strong>
+            <button
+              type="button"
+              onClick={chargerRapport}
+              style={{ background: '#ef4444', color: '#fff', border: 'none', borderRadius: 5, padding: '4px 10px', cursor: 'pointer' }}
+            >
+              Réanalyser
+            </button>
+          </div>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            {restants.map((c) => (
+              <li key={c.id} style={{ marginBottom: 6 }}>
+                <strong style={{ color: '#fff' }}>{c.id} · {c.gravite} · {c.statut}</strong> — {c.titre}
+                <div style={{ opacity: 0.9, fontSize: 12 }}>Remédiation : {c.recommandation}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div
         onClick={() => champRef.current?.focus()}
