@@ -68,6 +68,11 @@ function publicUser(user) {
   };
 }
 
+// Mitigation du verrouillage-abuse : on ne verrouille un compte qu'après
+// plusieurs échecs venant d'IP distinctes. Une seule IP ne peut donc pas
+// bloquer durablement un utilisateur (DoS par déni de service).
+const echecsParIdentifiant = new Map();
+
 async function login(identifier, password, req) {
   const user = await userRepo.findWithSecretsByIdentifier(identifier);
 
@@ -84,10 +89,17 @@ async function login(identifier, password, req) {
 
   if (!user || !passwordOk) {
     if (user) {
+      const cle = String(identifier || '').trim().toLowerCase();
+      const ip = String(req?.ip || 'inconnue');
+      const parIp = echecsParIdentifiant.get(cle) || new Map();
+      parIp.set(ip, (parIp.get(ip) || 0) + 1);
+      echecsParIdentifiant.set(cle, parIp);
+
       const attempts = (user.failed_login_attempts || 0) + 1;
       let lockUntil = null;
-      if (attempts >= env.login.maxAttempts) {
+      if (attempts >= env.login.maxAttempts && parIp.size >= 2) {
         lockUntil = new Date(Date.now() + env.login.lockMinutes * 60_000);
+        parIp.clear();
         await audit.log({ userId: user.id, action: 'ACCOUNT_LOCKED', entity: 'users', entityId: user.id, ipAddress: req?.ip });
       }
       await userRepo.recordFailedLogin(user.id, attempts, lockUntil);
@@ -95,6 +107,9 @@ async function login(identifier, password, req) {
     }
     throw ApiError.unauthorized('Identifiants invalides.', 'INVALID_CREDENTIALS');
   }
+
+  // Connexion réussie : on oublie les échecs précédents pour cet identifiant.
+  echecsParIdentifiant.delete(String(identifier || '').trim().toLowerCase());
 
   if (!user.is_active) {
     throw ApiError.forbidden('Ce compte est désactivé. Contactez votre établissement.', 'ACCOUNT_DISABLED');

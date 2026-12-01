@@ -48,7 +48,10 @@ test('verrouillage : 5 échecs → 6e tentative bloquée avec message minutes', 
   const agentBloque = agent; // même agent, même compte
   for (let i = 0; i < 5; i += 1) {
     // eslint-disable-next-line no-await-in-loop
-    const res = await agentBloque.post('/api/auth/login').send({ identifier: 'admin@test.local', password: `mauvais-${i}` });
+    // Le 5e échec vient d'une autre IP : le verrou exige 2 IP distinctes.
+    const res = await agentBloque.post('/api/auth/login')
+      .set('X-Forwarded-For', i === 4 ? '203.0.113.44' : '198.51.100.7')
+      .send({ identifier: 'admin@test.local', password: `mauvais-${i}` });
     assert.equal(res.status, 401);
   }
   const res = await agentBloque.post('/api/auth/login').send({ identifier: 'admin@test.local', password: process.env.ADMIN_PASSWORD });

@@ -45,6 +45,7 @@ if [ "$LOCAL_DB" = 1 ]; then
   mkdir -p /var/run/mysqld /data/uploads
   touch /data/mysqld.log
   chown -R mysql:mysql /var/run/mysqld "$DATADIR" /data/mysqld.log
+  chown -R node:node /data/uploads
 
   if [ ! -d "$DATADIR/mysql" ]; then
     log "Restauration du snapshot MySQL embarqué (schéma + référentiels)"
@@ -88,7 +89,7 @@ log "Garantie des comptes administrateurs…"
 node scripts/ensure-admins.js
 
 log "Démarrage de l'API et de la SPA sur le port ${PORT}"
-node src/server.js &
+gosu node node src/server.js &
 APP_PID=$!
 
 trap 'kill -TERM "$APP_PID" 2>/dev/null || true; shutdown_db' TERM INT

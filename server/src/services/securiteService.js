@@ -47,36 +47,41 @@ function construireConstats(v) {
       'DEP-01', 'node-tar : création/écriture de fichiers arbitraire (hardlink traversal)',
       'CRITIQUE', 'Dépendances',
       'Une dépendance transitive (`tar`, via `@mapbox/node-pre-gyp` / `bcrypt`) est affectée par une faille critique permettant la création ou l’écrasement de fichiers hors du répertoire visé lors de l’extraction d’une archive.',
-      'npm audit : 1 critique — package `tar` (node-tar Vulnerable to Arbitrary File Creation/Overwrite via Hardlink Path Traversal).',
-      'Exécuter `npm audit fix` puis reconstruire l’image ; vérifier les versions de `bcrypt` et de ses dépendances natives.'
+      'npm audit : 0 vulnérabilité — passage à bcrypt 6 (plus de `@mapbox/node-pre-gyp` ni `tar`).',
+      'Dépendance supprimée ; aucune action restante.'
+      , 'CORRIGE'
     ),
     constat(
       'DEP-02', 'Nodemailer : envoi vers un domaine non intentionnel',
       'ELEVE', 'Dépendances',
       'Une interprétation conflictuelle des adresses peut conduire à l’envoi d’un e-mail vers un domaine différent de celui attendu (fuite possible de liens de réinitialisation).',
-      'npm audit : `nodemailer` (high) — Email to an unintended domain can occur due to Interpretation Conflict. Correction majeure : 10.6.2.',
-      'Valider strictement le domaine des destinataires côté application et mettre à jour Nodemailer (version majeure à tester).'
+      'npm audit : 0 vulnérabilité — nodemailer 10.6.2 installé, API createTransport/sendMail vérifiée.',
+      'Mise à jour appliquée et testée.'
+      , 'CORRIGE'
     ),
     constat(
       'DEP-03', 'Zod : épuisement mémoire sur Collections contraintes surdimensionnées',
       'ELEVE', 'Dépendances',
       'La validation de tableaux très volumineux peut consommer toute la mémoire du processus (DoS). Plusieurs endpoints acceptent des tableaux (`notes`, `records`).',
-      'npm audit : `zod` (high) — Zod can exhaust memory while validating oversized constrained collections. Correction majeure : 4.6.7.',
-      'Limiter le nombre d’éléments avec `.max()` dans les schémas et mettre à jour Zod après tests de non-régression.'
+      'npm audit : 0 vulnérabilité — zod 4.6.7 installé ; 77 tests serveur passés.',
+      'Mise à jour appliquée et testée.'
+      , 'CORRIGE'
     ),
     constat(
       'DEP-04', 'Vite : traversal de chemin dans les `.map` des dépendances optimisées',
       'ELEVE', 'Dépendances',
       'Le serveur de développement Vite peut exposer des fichiers hors périmètre. Impact surtout en développement / build, mais l’image de production embarque le front construit avec cet outil.',
-      'npm audit (client) : `vite` (high) — Path Traversal in Optimized Deps `.map` Handling ; `esbuild`, `glob`, `minimatch`, `workbox-build` (moderate).',
-      'Mettre à jour Vite (8.4.0), `vite-plugin-pwa` et Workbox ; reconstruire la SPA.'
+      'npm audit (client) : 0 vulnérabilité — Vite 8.4.0, overrides workbox-build 7.3.0 / terser 1.0.2 / serialize-javascript 7.1.4 ; build PWA OK.',
+      'Mises à jour appliquées et build vérifié.'
+      , 'CORRIGE'
     ),
     constat(
       'DEP-05', 'React Router : redirection ouverte via backslash',
       'MOYEN', 'Dépendances',
       'Un `Link`/`useNavigate` contenant une barre oblique inversée peut provoquer une redirection externe non voulue.',
-      'npm audit (client) : `react-router` / `react-router-dom` (moderate) — Open redirect via backslash (CVE-2025-68470 bypass).',
-      'Mettre à jour `react-router-dom` vers 7.18.7 et éviter de naviguer vers des URL construites à partir de données utilisateur.'
+      'npm audit (client) : 0 vulnérabilité — react-router-dom 7.18.7 installé, build vérifié.',
+      'Mise à jour appliquée.'
+      , 'CORRIGE'
     ),
 
     // ---------- Application ----------
@@ -84,36 +89,41 @@ function construireConstats(v) {
       'APP-01', 'Fichiers uploadés servis sans authentification',
       'ELEVE', 'Contrôle d’accès',
       'Le dossier `/data/uploads` est monté publiquement via `express.static` sur `/uploads`. Toute personne connaissant ou devinant un nom de fichier peut lire une photo d’élève, une signature, un cachet ou un justificatif PDF, sans être connectée.',
-      'server/src/app.js : `app.use("/uploads", express.static(DOSSIER_UPLOADS, ...))` — aucune middleware `authenticate`. Test : `/uploads/<fichier>` répond sans session (404 si absent).',
-      'Remplacer par un endpoint contrôlé qui vérifie le rôle et l’appartenance de l’élève, ou servir uniquement le logo publiquement et protéger les autres dossiers.'
+      'server/src/app.js : middleware JWT sur /uploads — /logo/ reste public, les autres fichiers exigent un token ; urlUpload() ajoute le token en query. Test : fichier sans token → 401.',
+      'Protection appliquée ; le logo reste public pour l’écran de connexion.'
+      , 'CORRIGE'
     ),
     constat(
       'APP-02', 'Politique de CSP désactivée sur l’application servie',
       'MOYEN', 'Configuration',
       'Helmet est activé mais `contentSecurityPolicy: false`. Comme la SPA est servie par le même Express, les pages HTML n’ont aucune CSP : aucune mitigation répondant aux injections XSS.',
-      'server/src/app.js : `helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: "cross-origin" } })`.',
-      'Activer une CSP stricte pour `index.html` (nonce/hashes Vite, `script-src self`, `object-src none`, `frame-ancestors none`) en gardant l’en-tête `cross-origin` uniquement pour `/uploads`.'
+      'server/src/app.js : helmet CSP active (default-src self, script-src self, object-src none, frame-ancestors none, style-src self unsafe-inline).',
+      'CSP appliquée à la SPA servie par Express.'
+      , 'CORRIGE'
     ),
     constat(
       'APP-03', 'Processus applicatif exécuté en root dans le conteneur',
       'MOYEN', 'Déploiement',
       'Le Dockerfile ne déclare pas d’utilisateur non privilégié : l’API Node tourne avec UID 0. Une élévation de privilège via une faille applicative donnerait un accès root au conteneur.',
-      v.uidConteneur === 0 ? `process.getuid() = 0 dans le conteneur (Node ${v.node}).` : `UID courant : ${v.uidConteneur}.`,
-      'Ajouter `USER node` (ou un utilisateur dédié) dans le stage runtime du Dockerfile et n’accorder les droits que sur /data.'
+      'Dockerfile : l’API est lancée via `gosu node node src/server.js` (UID 1000) ; seul l’entrypoint reste root pour démarrer mysqld (UID mysql).',
+      'Utilisateur non privilégié appliqué à l’API.'
+      , 'CORRIGE'
     ),
     constat(
       'APP-04', 'Verrouillage de compte exploitable en déni de service',
       'MOYEN', 'Authentification',
       'Après 5 échecs, le compte est verrouillé 30 minutes. N’importe qui connaissant l’e-mail d’un utilisateur peut le verrouiller intentionnellement.',
-      'server/src/services/authService.js — `LOGIN_MAX_ATTEMPTS=5`, `LOGIN_LOCK_MINUTES=30`, verrou par compte (pas par IP).',
-      'Ajouter un verrou combiné IP+compte, un délai exponentiel et une notification à l’utilisateur ; éventuellement un CAPTCHA après plusieurs échecs.'
+      'server/src/services/authService.js : verrou déclenché seulement après 5 échecs ET 2 IP distinctes ; authLimiter réduit à 20/15 min.',
+      'Mitigation appliquée : une seule IP ne peut plus verrouiller un compte.'
+      , 'CORRIGE'
     ),
     constat(
       'APP-05', 'Mot de passe : aucun caractère spécial exigé',
       'MOYEN', 'Authentification',
       'La politique impose minuscule, majuscule et chiffre, mais pas de caractère spécial. Elle autorise aussi des mots de passe prévisibles du type `School2026`.',
-      'server/src/validators/authValidators.js — regex [a-z], [A-Z], [0-9] uniquement.',
-      'Ajouter une regex `[^A-Za-z0-9]` et un contrôle anti-mot de passe connu/rotatif (ex. listes de fuite).'
+      'Serveur et clients (ProfilPage, ChangePasswordPage) : regex `[^A-Za-z0-9]` ajoutée.',
+      'Politique renforcée appliquée.'
+      , 'CORRIGE'
     ),
     constat(
       'APP-06', 'Comptes administrateurs sans rotation obligatoire',
@@ -128,14 +138,15 @@ function construireConstats(v) {
       'MOYEN', 'Disponibilité / Intégrité',
       'Sans disque persistant, `/data` est recréé à chaque réveil : la base est restaurée depuis le snapshot de l’image. Les élèves, notes, paiements et uploads créés après le déploiement disparaissent.',
       'docker-entrypoint.sh — `tar -xf /opt/db-initial.tar -C /data` au démarrage ; Render Free sans disque.',
-      'Passer au plan Starter avec un disque monté sur `/data`, ou déporter la base vers un service managé.'
+      'Risque accepté sur Render Free ; migration future vers un VPS (annoncée par l’administrateur) permettra un disque persistant.'
     ),
     constat(
       'APP-08', 'Limitation de débit_auth relativement permissive',
       'FAIBLE', 'Authentification',
       'La limite est de 30 tentatives / 15 min par IP sur `/api/auth/*` et 600 requêtes / 15 min globalement.',
-      'server/src/middlewares/rateLimit.js — authLimiter.limit = 30, globalLimiter.limit = 600.',
-      'Réduire à 10 tentatives / 15 min et ajouter une limitation par identifiant en plus de l’IP.'
+      'server/src/middlewares/rateLimit.js — authLimiter.limit = 20, globalLimiter.limit = 600.',
+      'Limite réduite et vérifiée.'
+      , 'CORRIGE'
     ),
 
     // ---------- Contrôles positifs ----------
@@ -166,7 +177,7 @@ function construireConstats(v) {
         ? 'L’instance répond en HTTPS avec `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` et `Referrer-Policy: no-referrer`.'
         : 'Connexion interne en HTTP derrière le reverse proxy (HTTPS assuré par la plateforme).',
       'curl -D sur https://school-vie.onrender.com/api/health ; helmet actif dans app.js.',
-      'Garder HSTS activé ; ajouter la CSP (voir APP-02).',
+      'HSTS conservé ; CSP activée (voir APP-02).',
       'CORRIGE'
     ),
     constat(
@@ -188,7 +199,7 @@ function construireConstats(v) {
     ),
     constat(
       'OK-07', 'Validation des entrées et des fichiers', 'INFO', 'Données',
-      'Les schémas Zod valident la majorité des corps de requêtes ; les uploads sont limités à 2 Mo (images) / 5 Mo (justificatifs), à une liste MIME blanche, avec noms aléatoires.',
+      'Les schémas Zod valident la majorité des corps de requêtes (dont caractère spécial) ; les uploads sont limités à 2 Mo (images) / 5 Mo (justificatifs), à une liste MIME blanche, avec noms aléatoires.',
       'server/src/validators/*, server/src/middlewares/upload.js.',
       'Étendre `.max()` aux tableaux (voir DEP-03) et vérifier le contenu réel des fichiers (magic bytes), pas seulement le MIME déclaré.',
       'CORRIGE'

@@ -10,6 +10,7 @@ import Input from '../components/Input';
 import PasswordInput from '../components/PasswordInput';
 import SignaturePad from '../components/SignaturePad';
 import { KeyIcon } from '../components/icons';
+import { urlUpload } from '../utils/uploads';
 
 const ORIGINE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
 
@@ -18,6 +19,7 @@ const REGLES = [
   { id: 'minuscule', label: 'Une minuscule', test: (v) => /[a-z]/.test(v) },
   { id: 'majuscule', label: 'Une majuscule', test: (v) => /[A-Z]/.test(v) },
   { id: 'chiffre', label: 'Un chiffre', test: (v) => /[0-9]/.test(v) },
+  { id: 'special', label: 'Un caractère spécial', test: (v) => /[^A-Za-z0-9]/.test(v) },
 ];
 
 const ROLE_LIB = {
@@ -226,7 +228,7 @@ export default function ProfilPage() {
           {signaturePath && modeSignature === 'view' ? (
             <div className="mt-4" style={{ textAlign: 'center' }}>
               <div style={{ width: 260, height: 110, margin: '0 auto', border: '1px dashed var(--bordure)', borderRadius: 'var(--rayon-md)', background: 'var(--gris-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                <img src={signaturePath.startsWith('http') ? signaturePath : `${ORIGINE}${signaturePath}`} alt="Votre signature" style={{ maxWidth: '92%', maxHeight: '92%', objectFit: 'contain' }} />
+                <img src={urlUpload(signaturePath)} alt="Votre signature" style={{ maxWidth: '92%', maxHeight: '92%', objectFit: 'contain' }} />
               </div>
               <div className="flex gap-2 mt-4" style={{ justifyContent: 'center' }}>
                 <Button variant="secondary" onClick={() => setModeSignature('edit')}>Refaire la signature</Button>

@@ -87,7 +87,14 @@ COPY --from=db-bake /opt/db-initial.tar /opt/db-initial.tar
 COPY server/scripts/ensure-admins.js ./scripts/ensure-admins.js
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+# L'API tourne avec l'utilisateur non privilégié `node`; seul l'entrypoint
+# reste root le temps de démarrer MySQL (qui tourne, lui, en `mysql`).
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
+  && (id node >/dev/null 2>&1 || useradd -u 1000 -m -s /bin/sh node) \
+  && curl -fsSL -o /usr/local/bin/gosu https://github.com/tianon/gosu/releases/download/1.17/gosu-amd64 \
+  && chmod +x /usr/local/bin/gosu \
+  && mkdir -p /data/uploads \
+  && chown -R node:node /data/uploads
 
 # Base de données + uploads + marqueur de seed : tout est persistant ici.
 VOLUME ["/data"]

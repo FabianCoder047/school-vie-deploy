@@ -7,7 +7,8 @@ const passwordSchema = z
   .max(190)
   .regex(/[a-z]/, 'Le mot de passe doit contenir une minuscule.')
   .regex(/[A-Z]/, 'Le mot de passe doit contenir une majuscule.')
-  .regex(/[0-9]/, 'Le mot de passe doit contenir un chiffre.');
+  .regex(/[0-9]/, 'Le mot de passe doit contenir un chiffre.')
+  .regex(/[^A-Za-z0-9]/, 'Le mot de passe doit contenir un caractère spécial.');
 
 const loginSchema = z.object({
   identifier: z.string().trim().min(1, 'L’identifiant est requis (e-mail ou téléphone).').max(190),

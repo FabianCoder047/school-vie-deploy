@@ -17,6 +17,7 @@ const REGLES = [
   { id: 'minuscule', label: 'Une minuscule', test: (v) => /[a-z]/.test(v) },
   { id: 'majuscule', label: 'Une majuscule', test: (v) => /[A-Z]/.test(v) },
   { id: 'chiffre', label: 'Un chiffre', test: (v) => /[0-9]/.test(v) },
+  { id: 'special', label: 'Un caractère spécial', test: (v) => /[^A-Za-z0-9]/.test(v) },
 ];
 
 export default function ChangePasswordPage() {

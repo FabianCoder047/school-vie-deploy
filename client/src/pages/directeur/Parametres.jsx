@@ -5,6 +5,7 @@ import { useToast } from '../../hooks/useToast';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
 import Input from '../../components/Input';
+import { urlUpload } from '../../utils/uploads';
 
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const ORIGINE = URL_API.replace(/\/api\/?$/, '');
@@ -191,8 +192,8 @@ export default function ParametresPage() {
     );
   }
 
-  const logoUrl = form.logo_path ? (form.logo_path.startsWith('http') ? form.logo_path : `${ORIGINE}${form.logo_path}`) : null;
-  const cachetUrl = form.cachet_path ? (form.cachet_path.startsWith('http') ? form.cachet_path : `${ORIGINE}${form.cachet_path}`) : null;
+  const logoUrl = urlUpload(form.logo_path);
+  const cachetUrl = urlUpload(form.cachet_path);
 
   return (
     <>

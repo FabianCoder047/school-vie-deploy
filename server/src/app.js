@@ -5,6 +5,7 @@ const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
+const jwt = require('jsonwebtoken');
 const env = require('./config/env');
 const { globalLimiter } = require('./middlewares/rateLimit');
 const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
@@ -32,7 +33,23 @@ app.disable('x-powered-by');
 
 app.use(
   helmet({
-    contentSecurityPolicy: false, // l'API ne sert que du JSON ; la CSP relève du front
+    // La SPA est servie par ce même Express : une CSP est donc nécessaire.
+    // `unsafe-inline` pour style est requis par les styles inline de React.
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'self'"],
+        baseUri: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        fontSrc: ["'self'", 'data:'],
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        formAction: ["'self'"],
+      },
+    },
     crossOriginResourcePolicy: { policy: 'cross-origin' }, // photos/logo servis au front
   })
 );
@@ -58,6 +75,25 @@ app.use(maintenanceGuard);
 // Fichiers publics autorisés : logo de l'école (les PDF sont générés en
 // mémoire — jamais écrits sur disque).
 fs.mkdirSync(DOSSIER_UPLOADS, { recursive: true });
+
+// Fichiers uploadés : le logo reste public (écran de connexion), mais les
+// photos, signatures, cachets et justificatifs exigent une session valide.
+// Le front ajoute le token d'accès en query string (`?token=`) car les
+// balises <img> ne peuvent pas envoyer d'en-tête Authorization.
+app.use('/uploads', (req, res, next) => {
+  if (req.path.startsWith('/logo/')) return next();
+  const autorisation = String(req.headers.authorization || '');
+  const token = req.query.token || (autorisation.startsWith('Bearer ') ? autorisation.slice(7) : '');
+  if (!token) {
+    return res.status(401).json({ message: 'Authentification requise.', code: 'AUTH_REQUIRED' });
+  }
+  try {
+    jwt.verify(String(token), env.jwt.accessSecret);
+    return next();
+  } catch {
+    return res.status(401).json({ message: 'Session invalide ou expirée.', code: 'AUTH_REQUIRED' });
+  }
+});
 app.use('/uploads', express.static(DOSSIER_UPLOADS, { maxAge: '7d', index: false }));
 
 app.use('/api', healthRoutes);
