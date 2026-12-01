@@ -1,7 +1,7 @@
 // Paramètres de l'école (ligne unique id = 1) + uploads (logo, signature, cachet).
 const pool = require('../config/db');
 
-const PUBLIC = 'id, nom, logo_path, adresse, bp, ville, pays, telephone, email, directeur_nom, signature_path, cachet_path, devise, note_max, duree_heure_minutes, debut_journee, pause_matin_debut, pause_matin_fin, fin_matin, debut_apres_midi, fin_apres_midi, fin_primaire, cartes_impression_autorisee, bulletins_impression_autorisee, proclamations_impression_autorisee, edts_impression_autorisee, matieres_secretaire_autorisee, affectations_secretaire_autorisee, annees_secretaire_autorisee, inscriptions_comptable_autorisee, paiements_secretaire_autorisee';
+const PUBLIC = 'id, nom, logo_path, adresse, bp, ville, pays, telephone, email, directeur_nom, signature_path, cachet_path, devise, note_max, duree_heure_minutes, debut_journee, debut_journee_primaire, pause_matin_debut, pause_matin_fin, pause_primaire_debut, pause_primaire_fin, fin_matin, debut_apres_midi, fin_apres_midi, fin_primaire, cartes_impression_autorisee, bulletins_impression_autorisee, proclamations_impression_autorisee, edts_impression_autorisee, matieres_secretaire_autorisee, affectations_secretaire_autorisee, annees_secretaire_autorisee, inscriptions_comptable_autorisee, paiements_secretaire_autorisee';
 
 const CLES_DELEGATION = [
   'matieres_secretaire_autorisee',
@@ -18,17 +18,19 @@ async function get() {
 
 async function update({
   nom, adresse, bp, ville, pays, telephone, email, directeur_nom, devise, note_max, duree_heure_minutes,
-  debut_journee, pause_matin_debut, pause_matin_fin, fin_matin, debut_apres_midi, fin_apres_midi, fin_primaire,
+  debut_journee, debut_journee_primaire, pause_matin_debut, pause_matin_fin,
+  pause_primaire_debut, pause_primaire_fin, fin_matin, debut_apres_midi, fin_apres_midi, fin_primaire,
 }) {
   await pool.query(
     `UPDATE school_settings
         SET nom = ?, adresse = ?, bp = ?, ville = ?, pays = ?, telephone = ?, email = ?, directeur_nom = ?,
-            devise = ?, note_max = ?, duree_heure_minutes = ?, debut_journee = ?, pause_matin_debut = ?,
-            pause_matin_fin = ?, fin_matin = ?, debut_apres_midi = ?, fin_apres_midi = ?, fin_primaire = ?
+            devise = ?, note_max = ?, duree_heure_minutes = ?, debut_journee = ?, debut_journee_primaire = ?,
+            pause_matin_debut = ?, pause_matin_fin = ?, pause_primaire_debut = ?, pause_primaire_fin = ?,
+            fin_matin = ?, debut_apres_midi = ?, fin_apres_midi = ?, fin_primaire = ?
       WHERE id = 1`,
     [nom, adresse || null, bp || null, ville || null, pays || null, telephone || null, email || null, directeur_nom || null,
-      devise, note_max, duree_heure_minutes, debut_journee, pause_matin_debut, pause_matin_fin, fin_matin,
-      debut_apres_midi, fin_apres_midi, fin_primaire]
+      devise, note_max, duree_heure_minutes, debut_journee, debut_journee_primaire, pause_matin_debut, pause_matin_fin,
+      pause_primaire_debut, pause_primaire_fin, fin_matin, debut_apres_midi, fin_apres_midi, fin_primaire]
   );
   return get();
 }
