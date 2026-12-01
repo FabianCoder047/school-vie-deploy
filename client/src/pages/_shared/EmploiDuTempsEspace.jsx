@@ -73,24 +73,26 @@ export default function EmploiDuTempsEspace({ espace = 'directeur' }) {
   const segments = useMemo(() => segmentsDepuisRegles(regles, estPrimaire), [regles, estPrimaire]);
 
   // Primaire : durée libre, mais bornes selon le moment de la journée.
+  const debutPrimaire = regles.debutJourneePrimaire || regles.debutJournee;
+  const pausePrimaire = regles.pausePrimaire || regles.pause;
   const periodeDepuisHeure = (heure) => {
     const t = enMinutes(heure);
-    if (t < enMinutes(regles.pause.debut)) return 'matin1';
+    if (t < enMinutes(pausePrimaire.debut)) return 'matin1';
     if (t < enMinutes(regles.debutApresMidi)) return 'matin2';
     return 'apresmidi';
   };
   const bornesPeriode = (periode) => {
     if (periode === 'matin1') {
-      // Avant la pause : le créneau doit tenir entièrement dans 07:00 → 09:45.
-      return { debutMin: regles.debutJournee, debutMax: regles.pause.debut, finMin: regles.debutJournee, finMax: regles.pause.debut };
+      // Avant la pause : le créneau doit tenir entièrement dans début → pause.
+      return { debutMin: debutPrimaire, debutMax: pausePrimaire.debut, finMin: debutPrimaire, finMax: pausePrimaire.debut };
     }
     if (periode === 'matin2') {
-      return { debutMin: regles.pause.fin, debutMax: regles.finPrimaire, finMin: regles.pause.fin, finMax: regles.finPrimaire };
+      return { debutMin: pausePrimaire.fin, debutMax: regles.finPrimaire, finMin: pausePrimaire.fin, finMax: regles.finPrimaire };
     }
     return { debutMin: regles.debutApresMidi, debutMax: regles.finApresMidi, finMin: regles.debutApresMidi, finMax: regles.finApresMidi };
   };
   const heureFinDefaut = (periode) => (
-    periode === 'matin1' ? regles.pause.debut : (periode === 'matin2' ? regles.finPrimaire : regles.finApresMidi)
+    periode === 'matin1' ? pausePrimaire.debut : (periode === 'matin2' ? regles.finPrimaire : regles.finApresMidi)
   );
 
   // Référentiels + horaires
@@ -162,8 +164,8 @@ export default function EmploiDuTempsEspace({ espace = 'directeur' }) {
     setForm({
       teacher_assignment_id: affectations[0]?.teacher_assignment_id || '',
       jour_semaine: 2,
-      heure_debut: estPrimaire ? regles.debutJournee : (debutsPossibles(regles)[0] || regles.debutJournee),
-      heure_fin: estPrimaire ? regles.pause.debut : '',
+      heure_debut: estPrimaire ? debutPrimaire : (debutsPossibles(regles)[0] || regles.debutJournee),
+      heure_fin: estPrimaire ? pausePrimaire.debut : '',
       periode: 'matin1',
       nb_heures: 1,
       salle: '',
@@ -284,7 +286,7 @@ export default function EmploiDuTempsEspace({ espace = 'directeur' }) {
       <p className="text-doux mb-2">
         Début {regles.debutJournee} · 1 h = {duree} min · pause {regles.pause.debut}–{regles.pause.fin} ·
         {' '}matinée jusqu’à {regles.finMatin} · retour à {regles.debutApresMidi}–{regles.finApresMidi}.
-        {' '}Primaire : matin jusqu’à {regles.finPrimaire}, retour à {regles.debutApresMidi}, durée libre.
+        {' '}Primaire : début {debutPrimaire}, pause {pausePrimaire.debut}–{pausePrimaire.fin}, fin {regles.finPrimaire}, retour à {regles.debutApresMidi}, durée libre.
       </p>
       <p className="text-doux mb-4">Déplacez les créneaux par glisser-déposer (collège / lycée), cliquez pour modifier. Les chevauchements et les créneaux hors horaires sont refusés.</p>
 
@@ -367,8 +369,8 @@ export default function EmploiDuTempsEspace({ espace = 'directeur' }) {
                 const b = bornesPeriode(periode);
                 setForm((f) => ({ ...f, periode, heure_debut: b.debutMin, heure_fin: heureFinDefaut(periode) }));
               }}>
-                <option value="matin1">Matin — avant la pause ({regles.debutJournee}–{regles.pause.debut})</option>
-                <option value="matin2">Matin — après la pause ({regles.pause.fin}–{regles.finPrimaire})</option>
+                <option value="matin1">Matin — avant la pause ({debutPrimaire}–{pausePrimaire.debut})</option>
+                <option value="matin2">Matin — après la pause ({pausePrimaire.fin}–{regles.finPrimaire})</option>
                 <option value="apresmidi">Après-midi ({regles.debutApresMidi}–{regles.finApresMidi})</option>
               </Select>
             )}

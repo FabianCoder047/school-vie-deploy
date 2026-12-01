@@ -35,9 +35,10 @@ const mysql = require('mysql2/promise');
 
     await connection.query(
       `INSERT INTO school_settings
-         (id, nom, devise, note_max, duree_heure_minutes, debut_journee, pause_matin_debut,
-          pause_matin_fin, fin_matin, debut_apres_midi, fin_apres_midi, fin_primaire)
-       VALUES (1, ?, 'FCFA', 20.00, 55, '07:00', '09:45', '10:10', '12:00', '14:30', '17:30', '11:30')
+         (id, nom, devise, note_max, duree_heure_minutes, debut_journee, debut_journee_primaire,
+          pause_matin_debut, pause_matin_fin, pause_primaire_debut, pause_primaire_fin,
+          fin_matin, debut_apres_midi, fin_apres_midi, fin_primaire)
+       VALUES (1, ?, 'FCFA', 20.00, 55, '07:00', '08:00', '09:45', '10:10', '10:00', '10:20', '12:00', '14:30', '17:30', '11:30')
        ON DUPLICATE KEY UPDATE nom = VALUES(nom)`,
       [process.env.SCHOOL_NAME || 'School Vie']
     );

@@ -7,9 +7,12 @@ const settingsRepo = require('../repositories/settingsRepository');
 
 const DEFAULTS = {
   debutJournee: '07:00',
+  debutJourneePrimaire: '08:00',
   dureeHeureMinutes: 55,
   pauseDebut: '09:45',
   pauseFin: '10:10',
+  pausePrimaireDebut: '10:00',
+  pausePrimaireFin: '10:20',
   finMatin: '12:00',
   debutApresMidi: '14:30',
   finApresMidi: '17:30',
@@ -36,10 +39,15 @@ async function regles() {
   try { settings = await settingsRepo.get(); } catch { /* base momentanément indisponible */ }
   return {
     debutJournee: heure(settings?.debut_journee, DEFAULTS.debutJournee),
+    debutJourneePrimaire: heure(settings?.debut_journee_primaire, DEFAULTS.debutJourneePrimaire),
     dureeHeureMinutes: Number(settings?.duree_heure_minutes) || DEFAULTS.dureeHeureMinutes,
     pause: {
       debut: heure(settings?.pause_matin_debut, DEFAULTS.pauseDebut),
       fin: heure(settings?.pause_matin_fin, DEFAULTS.pauseFin),
+    },
+    pausePrimaire: {
+      debut: heure(settings?.pause_primaire_debut, DEFAULTS.pausePrimaireDebut),
+      fin: heure(settings?.pause_primaire_fin, DEFAULTS.pausePrimaireFin),
     },
     finMatin: heure(settings?.fin_matin, DEFAULTS.finMatin),
     debutApresMidi: heure(settings?.debut_apres_midi, DEFAULTS.debutApresMidi),
@@ -56,10 +64,12 @@ function estPrimaire(nomCycle) {
 
 /** Fenêtres continues dans lesquelles un créneau doit tenir entièrement. */
 function plages(r, primaire) {
+  const debut = primaire ? r.debutJourneePrimaire : r.debutJournee;
+  const pause = primaire ? r.pausePrimaire : r.pause;
   return [
-    { debut: r.debutJournee, fin: r.pause.debut, libelle: 'Matin' },
+    { debut, fin: pause.debut, libelle: primaire ? 'Matin (primaire)' : 'Matin' },
     {
-      debut: r.pause.fin,
+      debut: pause.fin,
       fin: primaire ? r.finPrimaire : r.finMatin,
       libelle: primaire ? 'Reprise (primaire)' : 'Reprise',
     },
@@ -95,16 +105,18 @@ function verifierCreneau({ debut, fin, primaire, r }) {
   if (f <= d) return { valide: false, code: 'FIN_AVANT_DEBUT', message: 'L’heure de fin doit être postérieure à l’heure de début.' };
 
   const finMatinCycle = primaire ? r.finPrimaire : r.finMatin;
+  const debutJourneeCycle = primaire ? r.debutJourneePrimaire : r.debutJournee;
+  const pauseCycle = primaire ? r.pausePrimaire : r.pause;
   const plage = plages(r, primaire).find((p) => d >= enMinutes(p.debut) && f <= enMinutes(p.fin));
   if (!plage) {
-    if (d < enMinutes(r.debutJournee)) {
-      return { valide: false, code: 'AVANT_DEBUT_JOURNEE', message: `Les cours commencent à ${r.debutJournee}.` };
+    if (d < enMinutes(debutJourneeCycle)) {
+      return { valide: false, code: 'AVANT_DEBUT_JOURNEE', message: `Les cours ${primaire ? 'au primaire' : ''} commencent à ${debutJourneeCycle}.` };
     }
-    if (d < enMinutes(r.pause.debut) && f > enMinutes(r.pause.debut)) {
-      return { valide: false, code: 'TRAVERSE_PAUSE', message: `Le créneau ne peut pas traverser la pause de ${r.pause.debut} à ${r.pause.fin}.` };
+    if (d < enMinutes(pauseCycle.debut) && f > enMinutes(pauseCycle.debut)) {
+      return { valide: false, code: 'TRAVERSE_PAUSE', message: `Le créneau ne peut pas traverser la pause de ${pauseCycle.debut} à ${pauseCycle.fin}.` };
     }
-    if (d >= enMinutes(r.pause.debut) && d < enMinutes(r.pause.fin)) {
-      return { valide: false, code: 'DANS_PAUSE', message: `La pause va de ${r.pause.debut} à ${r.pause.fin} : aucun cours n’est autorisé.` };
+    if (d >= enMinutes(pauseCycle.debut) && d < enMinutes(pauseCycle.fin)) {
+      return { valide: false, code: 'DANS_PAUSE', message: `La pause va de ${pauseCycle.debut} à ${pauseCycle.fin} : aucun cours n’est autorisé.` };
     }
     if (d >= enMinutes(finMatinCycle) && d < enMinutes(r.debutApresMidi)) {
       return { valide: false, code: 'PAUSE_REPAS', message: `Les élèves rentrent à ${finMatinCycle} : le prochain cours commence à ${r.debutApresMidi}.` };

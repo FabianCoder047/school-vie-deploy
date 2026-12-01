@@ -5,8 +5,10 @@ const horaires = require('../src/config/horairesScolaires');
 
 const REGLES = {
   debutJournee: '07:00',
+  debutJourneePrimaire: '08:00',
   dureeHeureMinutes: 55,
   pause: { debut: '09:45', fin: '10:10' },
+  pausePrimaire: { debut: '10:00', fin: '10:20' },
   finMatin: '12:00',
   debutApresMidi: '14:30',
   finApresMidi: '17:30',
@@ -41,13 +43,19 @@ test('le début doit respecter la grille de 55 min (collège/lycée)', () => {
 });
 
 test('le primaire a une durée libre, le matin jusqu’à 11:30 et l’après-midi dès 14:30', () => {
-  assert.equal(horaires.verifierCreneau({ debut: '10:10', fin: '11:30', primaire: true, r: REGLES }).valide, true);
-  const tropLong = horaires.verifierCreneau({ debut: '10:10', fin: '11:35', primaire: true, r: REGLES });
+  assert.equal(horaires.verifierCreneau({ debut: '10:20', fin: '11:30', primaire: true, r: REGLES }).valide, true);
+  const tropLong = horaires.verifierCreneau({ debut: '10:20', fin: '11:35', primaire: true, r: REGLES });
   assert.equal(tropLong.valide, false);
   assert.equal(tropLong.code, 'APRES_FIN_PRIMAIRE');
   assert.equal(horaires.verifierCreneau({ debut: '11:30', fin: '14:30', primaire: true, r: REGLES }).code, 'PAUSE_REPAS');
   assert.equal(horaires.verifierCreneau({ debut: '14:30', fin: '16:10', primaire: true, r: REGLES }).valide, true);
   assert.equal(horaires.verifierCreneau({ debut: '14:30', fin: '18:00', primaire: true, r: REGLES }).code, 'APRES_FIN_JOURNEE');
+});
+
+test('le primaire utilise son propre début et sa propre pause', () => {
+  assert.equal(horaires.verifierCreneau({ debut: '08:00', fin: '10:00', primaire: true, r: REGLES }).valide, true);
+  assert.equal(horaires.verifierCreneau({ debut: '07:00', fin: '09:45', primaire: true, r: REGLES }).code, 'AVANT_DEBUT_JOURNEE');
+  assert.equal(horaires.verifierCreneau({ debut: '10:00', fin: '10:20', primaire: true, r: REGLES }).code, 'DANS_PAUSE');
 });
 
 test('détection du cycle primaire', () => {

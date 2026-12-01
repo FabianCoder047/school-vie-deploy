@@ -46,7 +46,10 @@ app.use(
         fontSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
         objectSrc: ["'none'"],
-        frameAncestors: ["'none'"],
+        // 'self' (et non 'none') : l'aperçu PDF est affiché dans un iframe
+        // blob: de même origine ; 'none' déclenchait « contenu bloqué ».
+        frameAncestors: ["'self'"],
+        frameSrc: ["'self'", 'blob:'],
         formAction: ["'self'"],
       },
     },

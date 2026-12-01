@@ -68,7 +68,10 @@ export default function ParametresPage() {
     note_max: data.note_max ?? 20,
     duree_heure_minutes: data.duree_heure_minutes ?? 55,
     debut_journee: String(data.debut_journee || '07:00').slice(0, 5),
+    debut_journee_primaire: String(data.debut_journee_primaire || '08:00').slice(0, 5),
     pause_matin_debut: String(data.pause_matin_debut || '09:45').slice(0, 5),
+    pause_primaire_debut: String(data.pause_primaire_debut || '10:00').slice(0, 5),
+    pause_primaire_fin: String(data.pause_primaire_fin || '10:20').slice(0, 5),
     pause_matin_fin: String(data.pause_matin_fin || '10:10').slice(0, 5),
     fin_matin: String(data.fin_matin || '12:00').slice(0, 5),
     debut_apres_midi: String(data.debut_apres_midi || '14:30').slice(0, 5),
@@ -114,8 +117,11 @@ export default function ParametresPage() {
         note_max: Number(form.note_max),
         duree_heure_minutes: Number(form.duree_heure_minutes),
         debut_journee: form.debut_journee,
+        debut_journee_primaire: form.debut_journee_primaire,
         pause_matin_debut: form.pause_matin_debut,
         pause_matin_fin: form.pause_matin_fin,
+        pause_primaire_debut: form.pause_primaire_debut,
+        pause_primaire_fin: form.pause_primaire_fin,
         fin_matin: form.fin_matin,
         debut_apres_midi: form.debut_apres_midi,
         fin_apres_midi: form.fin_apres_midi,
@@ -273,6 +279,17 @@ export default function ParametresPage() {
           <div className="grid-2 mt-4">
             <Input label="Début de la pause" name="pause_matin_debut" type="time" form="form-parametres" value={form.pause_matin_debut} onChange={(e) => setForm({ ...form, pause_matin_debut: e.target.value })} />
             <Input label="Fin de la pause" name="pause_matin_fin" type="time" form="form-parametres" value={form.pause_matin_fin} onChange={(e) => setForm({ ...form, pause_matin_fin: e.target.value })} />
+          </div>
+          <div className="mt-4" style={{ borderTop: '1px solid var(--bordure, #e5e7eb)', paddingTop: 12 }}>
+            <strong>Horaires spécifiques au primaire</strong>
+            <div className="grid-2 mt-4">
+              <Input label="Début au primaire" name="debut_journee_primaire" type="time" form="form-parametres" value={form.debut_journee_primaire} onChange={(e) => setForm({ ...form, debut_journee_primaire: e.target.value })} />
+              <Input label="Début de la pause primaire" name="pause_primaire_debut" type="time" form="form-parametres" value={form.pause_primaire_debut} onChange={(e) => setForm({ ...form, pause_primaire_debut: e.target.value })} />
+            </div>
+            <div className="grid-2 mt-4">
+              <Input label="Fin de la pause primaire" name="pause_primaire_fin" type="time" form="form-parametres" value={form.pause_primaire_fin} onChange={(e) => setForm({ ...form, pause_primaire_fin: e.target.value })} />
+              <Input label="Fin de matinée au primaire" value={form.fin_primaire} disabled />
+            </div>
           </div>
           <div className="grid-2 mt-4">
             <Input label="Fin de la matinée" name="fin_matin" type="time" form="form-parametres" value={form.fin_matin} onChange={(e) => setForm({ ...form, fin_matin: e.target.value })} />

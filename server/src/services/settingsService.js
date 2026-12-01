@@ -27,7 +27,11 @@ async function modifierParametres(data, actorId, ip) {
 
   // Cohérence de la journée type (les heures viennent du schéma Zod, mais on
   // revérifie ici pour les appels directs au service).
-  const champsHoraires = ['debut_journee', 'pause_matin_debut', 'pause_matin_fin', 'fin_matin', 'debut_apres_midi', 'fin_apres_midi', 'fin_primaire'];
+  const champsHoraires = [
+    'debut_journee', 'debut_journee_primaire', 'pause_matin_debut', 'pause_matin_fin',
+    'pause_primaire_debut', 'pause_primaire_fin', 'fin_matin', 'debut_apres_midi',
+    'fin_apres_midi', 'fin_primaire',
+  ];
   const h = {};
   for (const champ of champsHoraires) {
     const valeur = String(data[champ] ?? '').slice(0, 5);
@@ -42,8 +46,11 @@ async function modifierParametres(data, actorId, ip) {
     && m(h.debut_apres_midi) < m(h.fin_apres_midi))) {
     throw ApiError.badRequest('Les horaires doivent être ordonnés : début < pause < fin de matinée < retour < fin de l’après-midi.', 'HORAIRES_DESORDONNES');
   }
-  if (!(m(h.pause_matin_fin) < m(h.fin_primaire) && m(h.fin_primaire) <= m(h.fin_matin))) {
-    throw ApiError.badRequest('Au primaire, la fin doit être comprise entre la fin de la pause et la fin de matinée.', 'FIN_PRIMAIRE_INVALIDE');
+  if (!(m(h.debut_journee_primaire) < m(h.pause_primaire_debut)
+    && m(h.pause_primaire_debut) < m(h.pause_primaire_fin)
+    && m(h.pause_primaire_fin) < m(h.fin_primaire)
+    && m(h.fin_primaire) <= m(h.fin_matin))) {
+    throw ApiError.badRequest('Au primaire, les horaires doivent être ordonnés : début < pause < fin primaire (avant la fin de matinée).', 'HORAIRES_PRIMAIRE_INVALIDES');
   }
 
   const avant = await settingsRepo.get();
@@ -60,8 +67,11 @@ async function modifierParametres(data, actorId, ip) {
     note_max: Number(data.note_max),
     duree_heure_minutes: Number(data.duree_heure_minutes),
     debut_journee: h.debut_journee,
+    debut_journee_primaire: h.debut_journee_primaire,
     pause_matin_debut: h.pause_matin_debut,
     pause_matin_fin: h.pause_matin_fin,
+    pause_primaire_debut: h.pause_primaire_debut,
+    pause_primaire_fin: h.pause_primaire_fin,
     fin_matin: h.fin_matin,
     debut_apres_midi: h.debut_apres_midi,
     fin_apres_midi: h.fin_apres_midi,
