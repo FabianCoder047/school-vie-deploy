@@ -16,6 +16,7 @@ import Input from '../../components/Input';
 import Select from '../../components/Select';
 import Textarea from '../../components/Textarea';
 import { useConfirm } from '../../hooks/useConfirm';
+import { urlUpload } from '../../utils/uploads';
 
 const STATUT_INSCRIPTION = {
   EN_ATTENTE: { couleur: 'jaune', label: 'En attente' },
@@ -95,9 +96,7 @@ export default function ElevesPage() {
 }
 
 function photoUrl(photoPath) {
-  if (!photoPath) return null;
-  const origine = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
-  return photoPath.startsWith('http') ? photoPath : `${origine}${photoPath}`;
+  return urlUpload(photoPath);
 }
 
 /* ============ Fiche complète (consultation / édition / paiement / photo) ============ */

@@ -11,6 +11,7 @@
     "seed": "node src/database/seed.js",
     "test": "node --test \"tests/**/*.test.js\"",
     "seed:demo": "node scripts/seed-demo.js",
+    "seed:demo:plus": "node scripts/seed-demo-showcase.js",
     "demo:reset": "node scripts/demo-reset.js"
   },
   "engines": {
