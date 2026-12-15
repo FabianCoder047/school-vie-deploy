@@ -75,7 +75,10 @@ ENV NODE_ENV=production \
     DB_PORT=3306 \
     DB_SSL=false \
     DB_SKIP_CREATE_DATABASE=true \
-    MAIL_DRY_RUN=true
+    MAIL_DRY_RUN=true \
+    SEED_DEMO_ON_START=false \
+    DEMO_MANIFEST=/data/.demo-manifest.json \
+    DEMO_PRESERVE_SCHOOL_SETTINGS=false
 
 WORKDIR /app
 
@@ -85,6 +88,10 @@ COPY server/src ./src
 COPY --from=frontend-build /app/client/dist ./frontend-dist
 COPY --from=db-bake /opt/db-initial.tar /opt/db-initial.tar
 COPY server/scripts/ensure-admins.js ./scripts/ensure-admins.js
+COPY server/scripts/ensure-demo.js ./scripts/ensure-demo.js
+COPY server/scripts/seed-demo.js ./scripts/seed-demo.js
+COPY server/scripts/seed-demo-showcase.js ./scripts/seed-demo-showcase.js
+COPY server/scripts/demo-reset.js ./scripts/demo-reset.js
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 # L'API tourne avec l'utilisateur non privilégié `node`; seul l'entrypoint

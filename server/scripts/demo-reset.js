@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 
-const MANIFEST = path.join(__dirname, '..', '.demo-manifest.json');
+const MANIFEST = process.env.DEMO_MANIFEST || path.join(__dirname, '..', '.demo-manifest.json');
 
 (async () => {
   if (!fs.existsSync(MANIFEST)) {

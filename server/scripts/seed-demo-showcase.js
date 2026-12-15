@@ -17,9 +17,9 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcrypt');
 
-const MANIFEST = path.join(__dirname, '..', '.demo-manifest.json');
+const MANIFEST = process.env.DEMO_MANIFEST || path.join(__dirname, '..', '.demo-manifest.json');
 const DEMO_PASSWORD = 'Demo12345!';
-const PHOTOS_DIR = path.join(__dirname, '..', 'uploads', 'photos');
+const PHOTOS_DIR = path.join(process.env.UPLOADS_DIR || path.join(__dirname, '..', 'uploads'), 'photos');
 
 const COMPTES = [
   { cle: 'directeurUserId', role: 'DIRECTEUR', nom: 'AVOUMADO', prenom: 'Hefata', email: 'directeur.demo@demo.example.tg' },

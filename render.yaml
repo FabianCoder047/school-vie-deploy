@@ -40,6 +40,15 @@ services:
       - key: DB_SKIP_CREATE_DATABASE
         value: "true"
 
+      # --- Jeu de démonstration idempotent au démarrage ---
+      # Ajoute les données de test sans supprimer les comptes existants.
+      - key: SEED_DEMO_ON_START
+        value: "true"
+      - key: DEMO_MANIFEST
+        value: /data/.demo-manifest.json
+      - key: DEMO_PRESERVE_SCHOOL_SETTINGS
+        value: "true"
+
       # --- Sécurité ---
       - key: JWT_ACCESS_SECRET
         generateValue: true

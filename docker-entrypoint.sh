@@ -85,6 +85,14 @@ fi
 # Ni migrations ni seed au réveil : le snapshot embarqué contient déjà le
 # schéma et les référentiels. On garantit seulement les comptes admin et on
 # lève les verrous de connexion (sans forcer de changement de mot de passe).
+if [ "${SEED_DEMO_ON_START:-false}" = "true" ]; then
+  if ! node scripts/ensure-demo.js; then
+    log "⚠ Jeu de démonstration non installé : l'API démarre avec les données existantes."
+  fi
+  # Les photos de démo sont écrites dans /data/uploads : l'API tourne en node.
+  chown -R node:node /data/uploads 2>/dev/null || true
+fi
+
 log "Garantie des comptes administrateurs…"
 node scripts/ensure-admins.js
 

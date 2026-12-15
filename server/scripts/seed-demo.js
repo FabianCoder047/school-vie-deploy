@@ -19,7 +19,7 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcrypt');
 
-const MANIFEST = path.join(__dirname, '..', '.demo-manifest.json');
+const MANIFEST = process.env.DEMO_MANIFEST || path.join(__dirname, '..', '.demo-manifest.json');
 const DEMO_PASSWORD = 'Demo12345!';
 
 // --- Générateur pseudo-aléatoire déterministe (même jeu de données à chaque run) ---
@@ -90,13 +90,17 @@ const rand = mulberry32(20261118);
     // --- Sauvegarde des paramètres de l'école (restaurés par demo:reset) ---
     const [[settings]] = await conn.query('SELECT * FROM school_settings WHERE id = 1');
     manifest.settingsBackup = settings || null;
-    await conn.query(
-      `UPDATE school_settings
-          SET nom = 'École primaire publique de Bè-Klikamé', bp = '4521', ville = 'Lomé', pays = 'Togo',
-              adresse = 'Rue des Écoles, Bè-Klikamé, Lomé', telephone = '22 26 40 10', email = 'ebk@example.tg'
-        WHERE id = 1`
-    );
-    console.log('✓ Paramètres de l’école : école fictive togolaise (sauvegarde effectuée).');
+    if (String(process.env.DEMO_PRESERVE_SCHOOL_SETTINGS || 'false') === 'true') {
+      console.log('✓ Paramètres de l’école conservés (mode production).');
+    } else {
+      await conn.query(
+        `UPDATE school_settings
+            SET nom = 'École primaire publique de Bè-Klikamé', bp = '4521', ville = 'Lomé', pays = 'Togo',
+                adresse = 'Rue des Écoles, Bè-Klikamé, Lomé', telephone = '22 26 40 10', email = 'ebk@example.tg'
+          WHERE id = 1`
+      );
+      console.log('✓ Paramètres de l’école : école fictive togolaise (sauvegarde effectuée).');
+    }
 
     // --- Trimestres de l'année courante ---
     const periodesDef = [
@@ -391,4 +395,6 @@ const rand = mulberry32(20261118);
   } finally {
     await conn.end();
   }
+  // Le pool MySQL chargé par paymentService garde sinon la boucle d'événements ouverte.
+  process.exit(0);
 })();
