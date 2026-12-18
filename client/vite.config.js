@@ -14,10 +14,10 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'pwa/favicon-32.png', 'pwa/apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: 'Enfants de l'Espoir — Gestion d’établissement scolaire',
-        short_name: 'Enfants de l'Espoir',
+        name: 'Enfants de l\'Espoir — Gestion d’établissement scolaire',
+        short_name: 'Enfants de l\'Espoir',
         description:
-          'Enfants de l'Espoir — gestion complète d’un établissement scolaire : inscriptions, notes, paiements, emploi du temps.',
+          'Enfants de l\'Espoir — gestion complète d’un établissement scolaire : inscriptions, notes, paiements, emploi du temps.',
         lang: 'fr',
         theme_color: '#1f2766',
         background_color: '#161c44',
