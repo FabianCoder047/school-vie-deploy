@@ -12,7 +12,7 @@ SOCKET=/run/mysqld/bake.sock
 PORT=3307
 DB_NAME="${DB_NAME:-school_vie_db_004774}"
 DB_USER="${DB_USER:-schoolvie}"
-DB_PASSWORD="${DB_PASSWORD:-SchoolVie2026!Db}"
+DB_PASSWORD="$(node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))")"
 
 mkdir -p /run/mysqld /build /opt
 touch /tmp/bake-mysqld.log
@@ -34,7 +34,7 @@ done
 
 mysql --socket="$SOCKET" --protocol=socket -uroot <<SQL
 CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS '${DB_USER}'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
+CREATE USER '${DB_USER}'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
@@ -43,6 +43,9 @@ export DB_HOST=127.0.0.1 DB_PORT="$PORT" DB_USER DB_PASSWORD DB_NAME DB_SKIP_CRE
 node src/database/migrate.js
 node scripts/seed-referentiels.js
 
+mysql --socket="$SOCKET" --protocol=socket -uroot <<SQL
+DROP USER '${DB_USER}'@'127.0.0.1';
+SQL
 mysqladmin --socket="$SOCKET" --protocol=socket -uroot shutdown >/dev/null 2>&1 || true
 
 tar -cf /opt/db-initial.tar -C /build mysql

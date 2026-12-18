@@ -1,9 +1,7 @@
 // =====================================================================
-// Garantit les comptes administrateurs après chaque démarrage.
-// Contrairement au seed, il ne recrée pas les classes/années (déjà dans
-// le snapshot de la base embarquée) et ne force PAS de changement de
-// mot de passe. Il lève aussi les verrous de connexion.
-// Idempotent : peut être relancé à chaque réveil du service.
+// Crée les comptes administrateurs initiaux s'ils n'existent pas déjà.
+// Ne modifie jamais un compte existant : en particulier, les redémarrages
+// ne réinitialisent pas un mot de passe changé dans l'application.
 // =====================================================================
 require('dotenv').config();
 const bcrypt = require('bcrypt');
@@ -45,12 +43,12 @@ const admins = [
       const [[found]] = await connection.query('SELECT id FROM users WHERE email = ?', [admin.email]);
       if (found) {
         await connection.query(
-          `UPDATE users SET password_hash = ?, role = 'ADMIN', is_active = 1,
-             must_change_password = 0, failed_login_attempts = 0, locked_until = NULL
+          `UPDATE users SET role = 'ADMIN', is_active = 1, must_change_password = 0,
+             failed_login_attempts = 0, locked_until = NULL
            WHERE id = ?`,
-          [hash, found.id]
+          [found.id]
         );
-        console.log(`Compte admin ${admin.email} : prêt (mot de passe défini, aucun verrou).`);
+        console.log(`Compte admin ${admin.email} : prêt (mot de passe conservé).`);
       } else {
         await connection.query(
           `INSERT INTO users (role, nom, prenom, email, password_hash, must_change_password, is_active,
@@ -62,11 +60,7 @@ const admins = [
       }
     }
 
-    // Sécurité : on s'assure qu'aucune fenêtre de maintenance ne verrouille l'accès.
-    await connection.query(
-      'UPDATE school_settings SET maintenance_debut = NULL, maintenance_fin = NULL WHERE id = 1'
-    ).catch(() => {});
-    console.log('Verrous de session levés.');
+    console.log('Comptes administrateurs initiaux vérifiés.');
   } finally {
     await connection.end();
   }

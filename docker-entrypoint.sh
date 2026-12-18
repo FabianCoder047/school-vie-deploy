@@ -2,7 +2,7 @@
 # =====================================================================
 # Orchestration du conteneur tout-en-un :
 #   MySQL 8 (local) -> base/utilisateur -> migrations ->
-#   seed admin ( une seule fois ) -> API + SPA sur un seul port.
+# création des admins initiaux -> API + SPA sur un seul port.
 #
 # Une base MySQL externe (Aiven par exemple) peut être utilisée :
 # renseigner DB_HOST avec une autre valeur que 127.0.0.1 / localhost.
@@ -16,7 +16,7 @@ DB_HOST="${DB_HOST:-127.0.0.1}"
 DB_PORT="${DB_PORT:-3306}"
 DB_NAME="${DB_NAME:-school_vie_db_004774}"
 DB_USER="${DB_USER:-schoolvie}"
-DB_PASSWORD="${DB_PASSWORD:-SchoolVie2026!Db}"
+DB_PASSWORD="${DB_PASSWORD:-}"
 DATADIR=/data/mysql
 SOCKET=/var/run/mysqld/mysqld.sock
 
@@ -74,6 +74,7 @@ if [ "$LOCAL_DB" = 1 ]; then
   mysql --socket="$SOCKET" --protocol=socket -uroot <<SQL
 CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS '${DB_USER}'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD_SQL}';
+ALTER USER '${DB_USER}'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD_SQL}';
 GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
@@ -83,8 +84,8 @@ else
 fi
 
 # Ni migrations ni seed au réveil : le snapshot embarqué contient déjà le
-# schéma et les référentiels. On garantit seulement les comptes admin et on
-# lève les verrous de connexion (sans forcer de changement de mot de passe).
+# schéma et les référentiels. Les comptes admin ne sont créés qu'une seule
+# fois et les comptes existants ne sont pas modifiés.
 if [ "${SEED_DEMO_ON_START:-false}" = "true" ]; then
   if ! node scripts/ensure-demo.js; then
     log "⚠ Jeu de démonstration non installé : l'API démarre avec les données existantes."

@@ -576,11 +576,10 @@ proprement : l'ancien fichier est supprimé du disque.
   Directeur (+recouvrement/absences/retards), Secrétaire (+inscriptions mois),
   Professeur (+absences mois), Comptable (déjà : jour/mois/impayés/taux +
   graphiques), Parent (sections messages).
-- **Déploiement** : `npm run build` (client) → build statique servi par un
-  serveur/reverse-proxy (nginx/caddy) + PM2 ou Docker pour le back.
-  **Hébergement recommandé : Render + MySQL managé externe → voir
-  [`DEPLOY.md`](DEPLOY.md) (blueprint `render.yaml`, PWA installable,
-  disque persistant pour les uploads, procédure pas-à-pas).**
+- **Déploiement VPS OVH (Linux)** : Docker Compose pour l'application et MySQL,
+  Caddy pour le HTTPS et un volume persistant pour la base et les fichiers.
+  Suivre [`DEPLOY-VPS.md`](DEPLOY-VPS.md). Le guide historique Render reste
+  dans [`DEPLOY.md`](DEPLOY.md).
   Variables d'environnement comme en dev (DB_*, JWT_*, SMTP_* avec
   `MAIL_DRY_RUN=false` et `SMTP_PASS` renseigné, `CLIENT_URL` en HTTPS).
   Sauvegarde de la base : `mysqldump school_vie_db_004774 > backup-$(date +%F).sql`.

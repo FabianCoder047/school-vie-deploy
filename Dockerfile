@@ -54,9 +54,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 # est restaurée à l'identique, sans relancer les migrations ni le seed.
 FROM base AS db-bake
 ARG DB_NAME=school_vie_db_004774
-ARG DB_USER=schoolvie
-ARG DB_PASSWORD=SchoolVie2026!Db
-ENV DB_NAME=${DB_NAME} DB_USER=${DB_USER} DB_PASSWORD=${DB_PASSWORD}
+ENV DB_NAME=${DB_NAME}
 WORKDIR /app
 COPY --from=backend-build /app/server/package.json ./package.json
 COPY --from=backend-build /app/server/node_modules ./node_modules
