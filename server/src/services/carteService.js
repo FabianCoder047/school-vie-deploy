@@ -146,7 +146,7 @@ function dessinerRecto(doc, { x, y, w, h, eleve, ecole, anneeLibelle, photoPath,
   placerEcoleLogo(doc, { x: x + w - pad - logoW, y: y + 6, h: logoH, logoPath });
 
   // --- Nom de l'école (taille adaptée pour tenir sur UNE ligne, centré) ---
-  const nomEcole = String(ecole?.nom || 'Enfants de l'Espoir').toUpperCase();
+  const nomEcole = String(ecole?.nom || "Enfants de l'Espoir").toUpperCase();
   const largeurDispo = w - pad * 2;
   const CHAR_SPACING_NOM = 0.8;
   let tailleNom = 13;
@@ -235,7 +235,7 @@ function dessinerVerso(doc, { x, y, w, h, ecole, anneeLibelle, signaturePath, ca
   doc.roundedRect(x, y, w, h, 6).lineWidth(2.2).strokeColor(STL).stroke();
 
   const dots = (n) => '.'.repeat(n);
-  const nom = ecole?.nom || 'Enfants de l'Espoir';
+  const nom = ecole?.nom || "Enfants de l'Espoir";
   const lieu = ecole?.ville || 'Lomé';
   const directeur = ecole?.directeur_nom?.trim() || dots(22);
   const today = dateFr(new Date());
@@ -303,7 +303,7 @@ async function genererCartes(res, { academicYearId, classAliasIds, titreFichier 
     [...classAliasIds, academicYearId]
   );
 
-  const doc = new PDFDocument({ size: 'A4', margin: 0, autoFirstPage: false, info: { Title: titreFichier, Author: 'Enfants de l'Espoir' } });
+  const doc = new PDFDocument({ size: 'A4', margin: 0, autoFirstPage: false, info: { Title: titreFichier, Author: "Enfants de l'Espoir" } });
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `inline; filename="${titreFichier}.pdf"`);
   res.setHeader('Cache-Control', 'no-store');

@@ -40,7 +40,7 @@ const mysql = require('mysql2/promise');
           fin_matin, debut_apres_midi, fin_apres_midi, fin_primaire)
        VALUES (1, ?, 'FCFA', 20.00, 55, '07:00', '08:00', '09:45', '10:10', '10:00', '10:20', '12:00', '14:30', '17:30', '11:30')
        ON DUPLICATE KEY UPDATE nom = VALUES(nom)`,
-      [process.env.SCHOOL_NAME || 'Enfants de l'Espoir']
+      [process.env.SCHOOL_NAME || "Enfants de l'Espoir"]
     );
 
     await connection.query(
