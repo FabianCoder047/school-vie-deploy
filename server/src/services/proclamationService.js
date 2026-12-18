@@ -236,7 +236,7 @@ async function genererFicheProclamation(res, { academicYearId, classAliasId, per
   const titreFichier = `fiche-proclamation-${String(donnees.aliasInfo.alias_nom || 'classe').replace(/\s+/g, '-')}`;
   const doc = new PDFDocument({
     size: 'A4', margin: 0, autoFirstPage: false, bufferPages: true,
-    info: { Title: titreFichier, Author: "Enfants de l'Espoir" },
+    info: { Title: titreFichier, Author: "EPL ENFANTS DE L'ESPOIR" },
   });
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `inline; filename="${titreFichier}.pdf"`);

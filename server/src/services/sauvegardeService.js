@@ -104,7 +104,7 @@ async function exporterJson(year, userId) {
 async function exporterSql(year) {
   const tables = await collecterDonnees();
   const lignes = [];
-  lignes.push("-- Sauvegarde Enfants de l'Espoir");
+  lignes.push("-- Sauvegarde EPL ENFANTS DE L'ESPOIR");
   lignes.push(`-- Année académique : ${year.libelle}`);
   lignes.push(`-- Date : ${new Date().toISOString()}`);
   lignes.push('SET NAMES utf8mb4;');

@@ -59,14 +59,14 @@ export default function PwaInstallBanner() {
   };
 
   return (
-    <div className="pwa-banner" role="region" aria-label="Installer l’application Enfants de l'Espoir">
-      <div className="pwa-banner-logo"><SchoolLogo alt="Logo Enfants de l'Espoir" /></div>
+    <div className="pwa-banner" role="region" aria-label="Installer l’application EPL ENFANTS DE L'ESPOIR">
+      <div className="pwa-banner-logo"><SchoolLogo alt="Logo EPL ENFANTS DE L'ESPOIR" /></div>
       <div className="pwa-banner-corps">
-        <strong>Installer Enfants de l'Espoir</strong>
+        <strong>Installer EPL ENFANTS DE L'ESPOIR</strong>
         <span>Accès rapide depuis l’écran d’accueil de votre appareil.</span>
       </div>
       <button type="button" className="btn btn-primary btn-sm pwa-banner-action"
-        onClick={installer} title="Installer Enfants de l'Espoir sur cet appareil">
+        onClick={installer} title="Installer EPL ENFANTS DE L'ESPOIR sur cet appareil">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
         </svg>

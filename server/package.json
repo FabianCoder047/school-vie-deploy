@@ -2,7 +2,7 @@
   "name": "school-vie-server",
   "version": "1.0.0",
   "private": true,
-  "description": "API de gestion d'établissement scolaire — Enfants de l'Espoir",
+  "description": "API de gestion d'établissement scolaire — EPL ENFANTS DE L'ESPOIR",
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",

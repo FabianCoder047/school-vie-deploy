@@ -18,7 +18,7 @@ const mailSecure = process.env.MAIL_SECURE
   ? String(process.env.MAIL_SECURE) === 'true'
   : (process.env.SMTP_SECURE ? String(process.env.SMTP_SECURE) === 'true' : mailPort === 465);
 const mailFromBrut = process.env.MAIL_FROM || 'no-reply@school-vie.local';
-const mailFromNom = process.env.MAIL_FROM_NAME || "Enfants de l'Espoir";
+const mailFromNom = process.env.MAIL_FROM_NAME || "EPL ENFANTS DE L'ESPOIR";
 const mailFrom = mailFromBrut.includes('<') ? mailFromBrut : `${mailFromNom} <${mailFromBrut}>`;
 // Les mots de passe d'application Gmail sont affichés avec des espaces : on les retire.
 const mailPass = (process.env.MAIL_PASSORD || process.env.MAIL_PASSWORD || process.env.SMTP_PASS || '').replace(/\s+/g, '');

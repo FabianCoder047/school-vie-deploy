@@ -1,5 +1,5 @@
 # =====================================================================
-# Enfants de l'Espoir — Blueprint Render : UN seul service Docker tout-en-un.
+# EPL ENFANTS DE L'ESPOIR — Blueprint Render : UN seul service Docker tout-en-un.
 # L'image contient l'API Express, la SPA Vite (PWA) et MySQL 8.
 # Les données sont sur le disque persistant monté sur /data.
 #
@@ -81,7 +81,7 @@ services:
       - key: ADMIN2_PRENOM
         value: Vie
       - key: SCHOOL_NAME
-        value: Enfants de l'Espoir
+        value: EPL ENFANTS DE L'ESPOIR
 
       # --- E-mails (Brevo SMTP port 2525, non bloqué par Render) ---
       - key: MAIL_PROVIDER
@@ -101,7 +101,7 @@ services:
       - key: MAIL_FROM
         sync: false
       - key: MAIL_FROM_NAME
-        value: Enfants de l'Espoir
+        value: EPL ENFANTS DE L'ESPOIR
       - key: RESEND_API_KEY
         sync: false
       - key: BREVO_API_KEY
