@@ -1,4 +1,4 @@
-# School Vie — mise en ligne (Render + MySQL managé) & PWA
+# Enfants de l'Espoir — mise en ligne (Render + MySQL managé) & PWA
 
 > **Nouveau (recommandé) : déploiement Docker tout-en-un.** Si l'API Render
 > échoue à démarrer, utilisez l'image Docker qui contient l'API, la SPA et
@@ -64,7 +64,7 @@ Le script `scripts/generate-pwa-icons.mjs` (sharp) recrée `icon-192`, `icon-512
 
 1. Ouvrir l'URL **en HTTPS** (obligatoire pour le service worker, sauf `localhost`).
 2. Chrome/Edge PC : icône « Installer » dans la barre d'adresse ou menu ⋮ →
-   *Enregistrer et partager* → *Installer School Vie*.
+   *Enregistrer et partager* → *Installer Enfants de l'Espoir*.
 3. Android Chrome : menu ⋮ → *Ajouter à l'écran d'accueil* / *Installer l'application*.
 4. iPhone/iPad Safari : bouton Partager → *Sur l'écran d'accueil* → *Ajouter*.
 5. Depuis l'app installée, vérifier que la connexion fonctionne et qu'un rechargement

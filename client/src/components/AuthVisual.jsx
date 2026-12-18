@@ -1,4 +1,4 @@
-// Visuel d'illustration animé (SVG) de l'école School Vie.
+// Visuel d'illustration animé (SVG) de l'école Enfants de l'Espoir.
 // Utilisé dans les pages d'authentification (connexion, mot de passe, …).
 export default function AuthVisual() {
   return (
@@ -111,7 +111,7 @@ export default function AuthVisual() {
 
         {/* Enseigne */}
         <rect x="166" y="256" width="128" height="17" rx="4" fill="#1e3a8a"/>
-        <text x="230" y="268" textAnchor="middle" fontSize="9" fontWeight="800" fill="#ffd84d" letterSpacing="1.6" fontFamily="'Segoe UI',Arial,sans-serif">SCHOOL VIE</text>
+        <text x="230" y="268" textAnchor="middle" fontSize="9" fontWeight="800" fill="#ffd84d" letterSpacing="1.6" fontFamily="'Segoe UI',Arial,sans-serif">Enfants de l'Espoir</text>
 
         {/* Fenêtres ailes */}
         <g stroke="#1e40af" strokeWidth="2" fill="#dbeafe">
@@ -174,7 +174,7 @@ export default function AuthVisual() {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26 6.6.57-5 4.4 1.5 6.37L12 16.9 5.99 19.6l1.5-6.37-5-4.4 6.6-.57L12 2z"/></svg>
           Établissement scolaire
         </span>
-        <h2 className="auth-visuel-titre">Bienvenue à <span>School Vie</span></h2>
+        <h2 className="auth-visuel-titre">Bienvenue à <span>Enfants de l'Espoir</span></h2>
         <p className="auth-visuel-sous-titre">Notes, absences, bulletins et paiements réunis en un seul espace — pour les élèves, les parents et les équipes.</p>
       </div>
     </aside>

@@ -231,8 +231,8 @@ async function inscrireEleve(data, actorId, ip) {
 
   const telephoneFinal = telephone;
   const messageWa = compteParentCree
-    ? `Bonjour ${tuteur.prenom} ${tuteur.nom}, voici vos identifiants School Vie pour suivre la scolarité de ${eleve.prenom} ${eleve.nom} : identifiant = ${telephoneFinal}${motDePasseParent ? `, mot de passe temporaire = ${motDePasseParent} (à changer à la 1ère connexion)` : ''}.`
-    : `Bonjour ${tuteur.prenom} ${tuteur.nom}, ${eleve.prenom} ${eleve.nom} (${matricule}) a bien été inscrit(e) en ${fiche?.classe_nom}. — School Vie`;
+    ? `Bonjour ${tuteur.prenom} ${tuteur.nom}, voici vos identifiants Enfants de l'Espoir pour suivre la scolarité de ${eleve.prenom} ${eleve.nom} : identifiant = ${telephoneFinal}${motDePasseParent ? `, mot de passe temporaire = ${motDePasseParent} (à changer à la 1ère connexion)` : ''}.`
+    : `Bonjour ${tuteur.prenom} ${tuteur.nom}, ${eleve.prenom} ${eleve.nom} (${matricule}) a bien été inscrit(e) en ${fiche?.classe_nom}. — Enfants de l'Espoir`;
 
   return {
     enrollmentId,

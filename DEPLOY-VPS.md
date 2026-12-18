@@ -1,4 +1,4 @@
-# Déployer School Vie sur un VPS OVH (Linux)
+# Déployer Enfants de l'Espoir sur un VPS OVH (Linux)
 
 Cette procédure utilise Docker Compose pour l'application et MySQL, et Caddy
 sur l'hôte pour le HTTPS automatique. Le conteneur applicatif n'est exposé

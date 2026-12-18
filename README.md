@@ -1,4 +1,4 @@
-# School Vie — Gestion d'établissement scolaire
+# Enfants de l'Espoir — Gestion d'établissement scolaire
 
 Application web complète de gestion d'un établissement scolaire (mono-école) :
 administration, direction, vie scolaire, comptabilité, notes et communication avec les parents.

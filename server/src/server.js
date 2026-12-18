@@ -14,6 +14,6 @@ const app = require('./app');
   }
 
   app.listen(env.port, () => {
-    logger.info(`API School Vie à l'écoute sur http://localhost:${env.port}`);
+    logger.info(`API Enfants de l'Espoir à l'écoute sur http://localhost:${env.port}`);
   });
 })();

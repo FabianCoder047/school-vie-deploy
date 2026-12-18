@@ -47,7 +47,7 @@ function piedDePage(doc, totalPages) {
     doc.switchToPage(i);
     const bas = doc.page.height - 55;
     doc.fontSize(7.5).fillColor(GRIS).font('Helvetica')
-      .text('Document généré automatiquement — School Vie', 40, bas, { width: doc.page.width - 80, align: 'center' });
+      .text('Document généré automatiquement — Enfants de l'Espoir', 40, bas, { width: doc.page.width - 80, align: 'center' });
   }
 }
 
@@ -65,7 +65,7 @@ async function creerDocument(res, nomFichier, options = {}) {
     layout: options.paysage ? 'landscape' : 'portrait',
     margin: 40,
     bufferPages: true,
-    info: { Title: nomFichier, Author: 'School Vie' },
+    info: { Title: nomFichier, Author: 'Enfants de l'Espoir' },
   });
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `inline; filename="${nomFichier}"`);

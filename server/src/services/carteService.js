@@ -3,7 +3,7 @@
 // recto + verso « Je soussigné » intercalés par bloc de 8, PDF streamé.
 // Fidèle au modèle :
 //   recto — drapeau du Togo, en-tête République Togolaise / VIE,
-//           SCHOOL VIE, coordonnées (BP/Tél/ville), « CARTE D'IDENTITÉ
+//           Enfants de l'Espoir, coordonnées (BP/Tél/ville), « CARTE D'IDENTITÉ
 //           SCOLAIRE », champs, photo, « Signature du Titulaire »,
 //           ANNÉE SCOLAIRE en rouge.
 //   verso — « Je soussigné …, Directeur de l'établissement …, certifie
@@ -23,7 +23,7 @@ const { ApiError } = require('../utils/ApiError');
 
 // Charte du modèle
 const STL = '#2f74b5';        // cadre bleu acier
-const BLEU_TITRE = '#2f74b5'; // titre SCHOOL VIE + labels
+const BLEU_TITRE = '#2f74b5'; // titre Enfants de l'Espoir + labels
 const FOND_BLEU = '#1e3a8a';
 const ROUGE = '#c81f1f';      // rouge du modèle (sous-titre, ANNÉE, captions)
 const TEAL = '#0e9a8c';       // séparateur / République Togolaise
@@ -146,7 +146,7 @@ function dessinerRecto(doc, { x, y, w, h, eleve, ecole, anneeLibelle, photoPath,
   placerEcoleLogo(doc, { x: x + w - pad - logoW, y: y + 6, h: logoH, logoPath });
 
   // --- Nom de l'école (taille adaptée pour tenir sur UNE ligne, centré) ---
-  const nomEcole = String(ecole?.nom || 'SCHOOL VIE').toUpperCase();
+  const nomEcole = String(ecole?.nom || 'Enfants de l'Espoir').toUpperCase();
   const largeurDispo = w - pad * 2;
   const CHAR_SPACING_NOM = 0.8;
   let tailleNom = 13;
@@ -235,7 +235,7 @@ function dessinerVerso(doc, { x, y, w, h, ecole, anneeLibelle, signaturePath, ca
   doc.roundedRect(x, y, w, h, 6).lineWidth(2.2).strokeColor(STL).stroke();
 
   const dots = (n) => '.'.repeat(n);
-  const nom = ecole?.nom || 'SCHOOL VIE';
+  const nom = ecole?.nom || 'Enfants de l'Espoir';
   const lieu = ecole?.ville || 'Lomé';
   const directeur = ecole?.directeur_nom?.trim() || dots(22);
   const today = dateFr(new Date());
@@ -303,7 +303,7 @@ async function genererCartes(res, { academicYearId, classAliasIds, titreFichier 
     [...classAliasIds, academicYearId]
   );
 
-  const doc = new PDFDocument({ size: 'A4', margin: 0, autoFirstPage: false, info: { Title: titreFichier, Author: 'School Vie' } });
+  const doc = new PDFDocument({ size: 'A4', margin: 0, autoFirstPage: false, info: { Title: titreFichier, Author: 'Enfants de l'Espoir' } });
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `inline; filename="${titreFichier}.pdf"`);
   res.setHeader('Cache-Control', 'no-store');

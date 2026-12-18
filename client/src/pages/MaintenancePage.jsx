@@ -20,7 +20,7 @@ export default function MaintenancePage() {
   const { message, debut, fin, etablissement } = useMaintenance();
 
   const logo = etablissement?.logo_path ? `${ORIGINE}${etablissement.logo_path}` : logoDefaut;
-  const nomEtablissement = etablissement?.nom || 'School Vie';
+  const nomEtablissement = etablissement?.nom || 'Enfants de l'Espoir';
 
   return (
     <div className="maintenance-page">
@@ -54,7 +54,7 @@ export default function MaintenancePage() {
           </div>
         )}
 
-        <p className="maintenance-pied">School Vie — Gestion d’établissement scolaire</p>
+        <p className="maintenance-pied">Enfants de l'Espoir — Gestion d’établissement scolaire</p>
       </main>
     </div>
   );

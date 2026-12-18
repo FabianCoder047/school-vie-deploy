@@ -204,7 +204,7 @@ async function forgotPassword(identifier, req) {
       expiresMinutes: env.resetPassword.expiresMinutes,
     });
     try {
-      await sendMail({ to: user.email, subject: 'School Vie — réinitialisation de votre mot de passe', html });
+      await sendMail({ to: user.email, subject: 'Enfants de l'Espoir — réinitialisation de votre mot de passe', html });
     } catch (err) {
       // Ne pas faire échouer la requête : réponse générique identique, erreur journalisée.
       logger.error('Échec de l’envoi du mail de réinitialisation', { message: err.message, userId: user.id });
@@ -238,7 +238,7 @@ async function sendWelcomeCredentials({ user, password }) {
     loginUrl,
   });
   if (user.email) {
-    return sendMail({ to: user.email, subject: 'School Vie — vos identifiants de connexion', html });
+    return sendMail({ to: user.email, subject: 'Enfants de l'Espoir — vos identifiants de connexion', html });
   }
   logger.info(`Compte sans e-mail (${user.telephone}) : identifiants non envoyés par mail.`);
   return { delivered: false, dryRun: env.smtp.dryRun, skipped: true };

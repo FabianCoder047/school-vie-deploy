@@ -7,7 +7,7 @@ function welcomeCredentialsTemplate({ prenom, nom, identifier, password, loginUr
   return mailMinimal(`
     <p style="margin:0 0 16px;">Bonjour <strong>${escapeHtml(prenom)} ${escapeHtml(nom)}</strong>,</p>
     <p style="margin:0 0 20px;">
-      Un compte vient d’être créé pour vous sur <strong>School Vie</strong>,
+      Un compte vient d’être créé pour vous sur <strong>Enfants de l'Espoir</strong>,
       l’espace de gestion de votre établissement scolaire. Voici vos identifiants de connexion :
     </p>
     <p style="margin:0 0 4px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#666666;">Identifiant</p>

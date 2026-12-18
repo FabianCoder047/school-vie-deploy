@@ -6,7 +6,7 @@ function resetPasswordTemplate({ prenom, nom, resetUrl, expiresMinutes }) {
   return mailMinimal(`
     <p style="margin:0 0 16px;">Bonjour <strong>${escapeHtml(prenom)} ${escapeHtml(nom)}</strong>,</p>
     <p style="margin:0 0 16px;">
-      Une réinitialisation de votre mot de passe a été demandée sur <strong>School Vie</strong>.
+      Une réinitialisation de votre mot de passe a été demandée sur <strong>Enfants de l'Espoir</strong>.
       Pour choisir un nouveau mot de passe, suivez ce lien :
     </p>
     <p style="margin:0 0 24px;font-size:17px;font-weight:bold;word-break:break-all;">

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # =====================================================================
-# School Vie — image "tout-en-un" : API Express + SPA Vite + MySQL 8.
+# Enfants de l'Espoir — image "tout-en-un" : API Express + SPA Vite + MySQL 8.
 # Un seul conteneur, une seule origine, un seul port : tout démarre
 # ensemble et les appels /api comme les fichiers /uploads sont servis
 # par le même serveur (plus de CORS, ni de domaine d'API à synchroniser).

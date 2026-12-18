@@ -47,7 +47,7 @@ export default function PwaUpdateBanner() {
       </div>
       <div className="pwa-banner-corps">
         <strong>Mise à jour disponible</strong>
-        <span>Une nouvelle version de School Vie est prête.</span>
+        <span>Une nouvelle version de Enfants de l'Espoir est prête.</span>
       </div>
       <Button variant="primary" size="sm" className="pwa-banner-action" onClick={appliquer} disabled={enCours}>
         {enCours ? 'Mise à jour…' : 'Mettre à jour'}

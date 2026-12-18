@@ -43,7 +43,7 @@ function calculerEtat(row, now = new Date()) {
     debut,
     fin,
     message: (row?.maintenance_message || '').trim() || MESSAGE_DEFAUT,
-    nom: row?.nom || 'School Vie',
+    nom: row?.nom || 'Enfants de l'Espoir',
     logo_path: row?.logo_path || null,
   };
 }

@@ -28,7 +28,7 @@ async function envoyerAvecBrevo({ to, subject, html }) {
   const correspondance = /^(.*?)\s*<([^>]+)>$/.exec(env.smtp.from);
   const sender = correspondance
     ? { name: correspondance[1].trim(), email: correspondance[2].trim() }
-    : { name: env.smtp.from.includes('@') ? 'School Vie' : env.smtp.from, email: env.smtp.from };
+    : { name: env.smtp.from.includes('@') ? 'Enfants de l'Espoir' : env.smtp.from, email: env.smtp.from };
   const destinataires = (Array.isArray(to) ? to : [to]).map((email) => ({ email }));
   const reponse = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',

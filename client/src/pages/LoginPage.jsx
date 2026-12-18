@@ -50,7 +50,7 @@ export default function LoginPage() {
         <main className="auth-formulaire">
           <form className="auth-carte" onSubmit={onSubmit} noValidate>
             <SchoolLogo className="auth-logo" />
-            <h1 className="auth-titre">School Vie</h1>
+            <h1 className="auth-titre">Enfants de l'Espoir</h1>
             <p className="auth-sous-titre">Gestion d’établissement scolaire — connectez-vous avec votre e-mail ou votre numéro de téléphone.</p>
 
             {erreur && (

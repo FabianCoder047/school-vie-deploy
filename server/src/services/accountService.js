@@ -169,7 +169,7 @@ async function relancerParents({ enrollment_ids, filtres, message }, actorId, ip
         // eslint-disable-next-line no-await-in-loop
         await sendMail({
           to: emailParent,
-          subject: 'School Vie — relance de scolarité',
+          subject: 'Enfants de l'Espoir — relance de scolarité',
           html: mailMinimal(`<p style="margin:0;">${escapeHtml(texte).replace(/\n/g, '<br>')}</p>`),
         });
         mailEnvoye = true;

@@ -148,7 +148,7 @@ export default function DashboardLayout() {
         <div className="sidebar-logo">
           <SchoolLogo />
           <div>
-            <div className="sidebar-logo-nom">School Vie</div>
+            <div className="sidebar-logo-nom">Enfants de l'Espoir</div>
             <div className="sidebar-logo-sous">Gestion d’établissement</div>
           </div>
         </div>

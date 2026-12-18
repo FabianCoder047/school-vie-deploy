@@ -285,7 +285,7 @@ export default function AppelPage() {
       {waLiens.length > 0 && (
         <Modal titre="Notifier les parents par WhatsApp" onFermer={() => setWaLiens([])} taille="lg"
           footer={<Button variant="secondary" onClick={() => setWaLiens([])}>Fermer</Button>}>
-          <p className="text-doux">L’envoi est manuel : chaque bouton ouvre WhatsApp avec le message pré-rempli — il ne reste qu’à appuyer sur <strong>Envoyer</strong>. Valable aussi pour les tuteurs sans compte School Vie. Le parent peut ensuite répondre dans l’application (Absences &amp; motifs) s’il y a un motif.</p>
+          <p className="text-doux">L’envoi est manuel : chaque bouton ouvre WhatsApp avec le message pré-rempli — il ne reste qu’à appuyer sur <strong>Envoyer</strong>. Valable aussi pour les tuteurs sans compte Enfants de l'Espoir. Le parent peut ensuite répondre dans l’application (Absences &amp; motifs) s’il y a un motif.</p>
           <div className="table-conteneur mt-4" style={{ maxHeight: 420 }}>
             <table className="tableau" style={{ minWidth: 480 }}>
               <thead>

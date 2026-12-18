@@ -400,7 +400,7 @@ async function genererPdf(res, { academicYearId, classAliasIds, periodeId, titre
   const signaturePath = cheminUpload(ecole.signature_path);
   const cachetPath = cheminUpload(ecole.cachet_path);
 
-  const doc = new PDFDocument({ size: 'A4', margin: 0, autoFirstPage: false, info: { Title: titreFichier, Author: 'School Vie' } });
+  const doc = new PDFDocument({ size: 'A4', margin: 0, autoFirstPage: false, info: { Title: titreFichier, Author: 'Enfants de l'Espoir' } });
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `inline; filename="${titreFichier}.pdf"`);
   res.setHeader('Cache-Control', 'no-store');

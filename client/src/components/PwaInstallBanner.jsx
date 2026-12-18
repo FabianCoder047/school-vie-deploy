@@ -59,14 +59,14 @@ export default function PwaInstallBanner() {
   };
 
   return (
-    <div className="pwa-banner" role="region" aria-label="Installer l’application School Vie">
-      <div className="pwa-banner-logo"><SchoolLogo alt="Logo School Vie" /></div>
+    <div className="pwa-banner" role="region" aria-label="Installer l’application Enfants de l'Espoir">
+      <div className="pwa-banner-logo"><SchoolLogo alt="Logo Enfants de l'Espoir" /></div>
       <div className="pwa-banner-corps">
-        <strong>Installer School Vie</strong>
+        <strong>Installer Enfants de l'Espoir</strong>
         <span>Accès rapide depuis l’écran d’accueil de votre appareil.</span>
       </div>
       <button type="button" className="btn btn-primary btn-sm pwa-banner-action"
-        onClick={installer} title="Installer School Vie sur cet appareil">
+        onClick={installer} title="Installer Enfants de l'Espoir sur cet appareil">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
         </svg>

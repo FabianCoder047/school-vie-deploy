@@ -12,7 +12,7 @@ const COULEURS = {
 };
 
 const BANNER = [
-  { type: 'ok', text: 'School Vie Security Shell v1.0 — session Administrateur' },
+  { type: 'ok', text: 'Enfants de l'Espoir Security Shell v1.0 — session Administrateur' },
   { type: 'info', text: 'Commandes whitelistées uniquement. Tapez `help` pour la liste.' },
   { type: 'warn', text: 'Les commandes `fix:` et `deploy:restart` demandent une confirmation. Tout est journalisé.' },
 ];

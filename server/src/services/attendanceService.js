@@ -152,7 +152,7 @@ async function enregistrerAppel({ teacherAssignmentId, timetableSlotId, dateCour
   // (rejouer le même appel ne re-notifie pas — idempotence jour même).
   // En plus de la notification interne (compte parent si existant), on
   // pré-remplit un lien wa.me par parent concerné (envoi manuel, zéro coût) —
-  // valable même pour les tuteurs SANS compte School Vie.
+  // valable même pour les tuteurs SANS compte Enfants de l'Espoir.
   const waLiens = [];
   let nbNotifications = 0;
   try {
@@ -208,7 +208,7 @@ async function enregistrerAppel({ teacherAssignmentId, timetableSlotId, dateCour
           + (record.statut === 'ABSENT'
             ? `était absent(e) le ${dateFr} en ${details.matiere_nom}.`
             : `est arrivé(e) avec ${Math.round(Number(record.minutes_retard))} minute(s) de retard le ${dateFr} en ${details.matiere_nom}.`)
-          + `\n${motif}, répondez depuis votre espace School Vie → « Absences & motifs ».`;
+          + `\n${motif}, répondez depuis votre espace Enfants de l'Espoir → « Absences & motifs ».`;
         waLiens.push({
           enrollment_id: record.enrollment_id,
           eleve: `${row.eleve_prenom} ${row.eleve_nom}`,

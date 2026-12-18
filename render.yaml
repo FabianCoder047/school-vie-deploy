@@ -1,5 +1,5 @@
 # =====================================================================
-# School Vie — Blueprint Render : UN seul service Docker tout-en-un.
+# Enfants de l'Espoir — Blueprint Render : UN seul service Docker tout-en-un.
 # L'image contient l'API Express, la SPA Vite (PWA) et MySQL 8.
 # Les données sont sur le disque persistant monté sur /data.
 #
@@ -81,7 +81,7 @@ services:
       - key: ADMIN2_PRENOM
         value: Vie
       - key: SCHOOL_NAME
-        value: School Vie
+        value: Enfants de l'Espoir
 
       # --- E-mails (Brevo SMTP port 2525, non bloqué par Render) ---
       - key: MAIL_PROVIDER
@@ -101,7 +101,7 @@ services:
       - key: MAIL_FROM
         sync: false
       - key: MAIL_FROM_NAME
-        value: School Vie
+        value: Enfants de l'Espoir
       - key: RESEND_API_KEY
         sync: false
       - key: BREVO_API_KEY

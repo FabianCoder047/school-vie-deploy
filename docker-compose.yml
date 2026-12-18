@@ -1,5 +1,5 @@
 # =====================================================================
-# School Vie — tout démarre ensemble :
+# Enfants de l'Espoir — tout démarre ensemble :
 #   docker compose up -d --build
 #
 # Un seul conteneur : MySQL + migrations + seed + API + SPA (port 5000).
@@ -45,7 +45,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ADMIN_NOM: ${ADMIN_NOM:-Administrateur}
       ADMIN_PRENOM: ${ADMIN_PRENOM:-École}
-      SCHOOL_NAME: ${SCHOOL_NAME:-School Vie}
+      SCHOOL_NAME: ${SCHOOL_NAME:-Enfants de l'Espoir}
       # --- E-mails (Brevo / SMTP, Resend…) ---
       MAIL_PROVIDER: ${MAIL_PROVIDER:-smtp}
       MAIL_HOST: ${MAIL_HOST:-}
@@ -53,8 +53,8 @@ services:
       MAIL_SECURE: ${MAIL_SECURE:-false}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_FROM: ${MAIL_FROM:-School Vie <no-reply@school-vie.local>}
-      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-School Vie}
+      MAIL_FROM: ${MAIL_FROM:-Enfants de l'Espoir <no-reply@school-vie.local>}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Enfants de l'Espoir}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       BREVO_API_KEY: ${BREVO_API_KEY:-}
       MAIL_DRY_RUN: ${MAIL_DRY_RUN:-true}

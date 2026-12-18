@@ -1,4 +1,4 @@
-# School Vie — déploiement Docker "tout-en-un"
+# Enfants de l'Espoir — déploiement Docker "tout-en-un"
 
 **Une seule image** contient l'API Express, la SPA React/Vite (PWA) et
 **MySQL 8**. Au démarrage, l'entrypoint enchaîne :
