@@ -7,7 +7,7 @@
 // =====================================================================
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { creerBase, supprimerBase, app, query, request } = require('./setup');
+const { creerBase, supprimerBase, app, query, request, resetBruteForce } = require('./setup');
 
 let agent; // factory supertest bound to the app
 const state = {};
@@ -42,25 +42,25 @@ test('login : compte inexistant → même réponse 401 (pas de fuite)', async ()
   assert.equal(res.body.code, 'INVALID_CREDENTIALS');
 });
 
-test('verrouillage : 5 échecs → 6e tentative bloquée avec message minutes', async () => {
-  // Remise à zéro du compteur (des tests précédents ont pu l'incrémenter)
-  await query("UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE email = 'admin@test.local'");
-  const agentBloque = agent; // même agent, même compte
+test('force brute : 5 échecs depuis une même IP → 6e tentative bloquée 15 min', async () => {
+  await resetBruteForce();
+  const ip = '198.51.100.7'; // X-Forwarded-For d'un proxy de confiance en test
   for (let i = 0; i < 5; i += 1) {
     // eslint-disable-next-line no-await-in-loop
-    // Le 5e échec vient d'une autre IP : le verrou exige 2 IP distinctes.
-    const res = await agentBloque.post('/api/auth/login')
-      .set('X-Forwarded-For', i === 4 ? '203.0.113.44' : '198.51.100.7')
+    const res = await agent.post('/api/auth/login')
+      .set('X-Forwarded-For', ip)
       .send({ identifier: 'admin@test.local', password: `mauvais-${i}` });
     assert.equal(res.status, 401);
   }
-  const res = await agentBloque.post('/api/auth/login').send({ identifier: 'admin@test.local', password: process.env.ADMIN_PASSWORD });
-  assert.equal(res.status, 423);
-  assert.match(res.body.message, /bloqué/i);
+  const res = await agent.post('/api/auth/login')
+    .set('X-Forwarded-For', ip)
+    .send({ identifier: 'admin@test.local', password: process.env.ADMIN_PASSWORD });
+  assert.equal(res.status, 429);
+  assert.equal(res.body.code, 'IP_BLOCKED');
 });
 
-test('verrouillage : déverrouillage admin en base → login fonctionne', async () => {
-  await query("UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE email = 'admin@test.local'");
+test('après réinitialisation des compteurs → login fonctionne', async () => {
+  await resetBruteForce();
   const res = await agent.post('/api/auth/login').send({ identifier: 'admin@test.local', password: process.env.ADMIN_PASSWORD });
   assert.equal(res.status, 200);
   assert.ok(res.body.accessToken);

@@ -8,6 +8,8 @@ const journal = require('../controllers/journalController');
 const frais = require('../controllers/fraisController');
 const pedagogie = require('./pedagogieRoutes');
 const { validate } = require('../middlewares/validate');
+const { authLimiter } = require('../middlewares/rateLimit');
+const { protegerCreationCompte } = require('../middlewares/bruteForce');
 const {
   creationCompteSchema, statutCompteSchema, aliasSchema,
   affectationMatiereSchema, affectationProfesseurSchema, parametresSchema,
@@ -19,7 +21,7 @@ const router = express.Router();
 
 /* Utilisateurs de l'école (SECRETAIRE / COMPTABLE / PROFESSEUR) */
 router.get('/utilisateurs', comptes.lister);
-router.post('/utilisateurs', validate(creationCompteSchema), comptes.creer);
+router.post('/utilisateurs', authLimiter, protegerCreationCompte('REGISTER', validate(creationCompteSchema), comptes.creer));
 router.patch('/utilisateurs/:id/statut', validate(statutCompteSchema), comptes.setStatut);
 router.post('/utilisateurs/:id/renvoyer-identifiants', comptes.renvoyerIdentifiants);
 

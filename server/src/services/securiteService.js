@@ -19,7 +19,11 @@ const constat = (id, titre, gravite, categorie, description, preuve, recommandat
 
 /** Vérifications dynamiques (sans jamais exposer de secret). */
 async function verificationsDynamiques(req) {
-  const protocole = String(req?.get?.('x-forwarded-proto') || (req?.secure ? 'https' : 'http')).split(',')[0].trim();
+  // En-tête x-forwarded-proto pris en compte uniquement si un proxy de
+  // confiance est configuré ; sinon on se fie à req.secure.
+  const protocole = (env.trustedProxies && req?.get?.('x-forwarded-proto'))
+    ? String(req.get('x-forwarded-proto')).split(',')[0].trim()
+    : (req?.secure ? 'https' : 'http');
   let adminsSansRotation = 0;
   try {
     const [[r]] = await pool.query(
@@ -113,8 +117,8 @@ function construireConstats(v) {
       'APP-04', 'Verrouillage de compte exploitable en déni de service',
       'MOYEN', 'Authentification',
       'Après 5 échecs, le compte est verrouillé 30 minutes. N’importe qui connaissant l’e-mail d’un utilisateur peut le verrouiller intentionnellement.',
-      'server/src/services/authService.js : verrou déclenché seulement après 5 échecs ET 2 IP distinctes ; authLimiter réduit à 20/15 min.',
-      'Mitigation appliquée : une seule IP ne peut plus verrouiller un compte.'
+      'server/src/services/bruteForceService.js : compteurs MySQL persistants ; blocage IP 15 min après 5 échecs ; CAPTCHA + délais croissants par compte sans verrouillage définitif ; détection password spraying et alerte.',
+      'Mitigation appliquée : protection résistante aux changements d’IP et sans déni de service sur un compte.'
       , 'CORRIGE'
     ),
     constat(
@@ -143,9 +147,18 @@ function construireConstats(v) {
     constat(
       'APP-08', 'Limitation de débit_auth relativement permissive',
       'FAIBLE', 'Authentification',
-      'La limite est de 30 tentatives / 15 min par IP sur `/api/auth/*` et 600 requêtes / 15 min globalement.',
-      'server/src/middlewares/rateLimit.js — authLimiter.limit = 20, globalLimiter.limit = 600.',
+      'Bouclier mémoire complémentaire : 30 tentatives / 15 min par IP sur `/api/auth/*` et 600 requêtes / 15 min globalement ; les compteurs persistants sont dans `auth_rate_events` / `auth_blocks`.',
+      'server/src/middlewares/rateLimit.js — authLimiter.limit = 30, globalLimiter.limit = 600 ; TRUSTED_PROXIES contrôle X-Forwarded-For.',
       'Limite réduite et vérifiée.'
+      , 'CORRIGE'
+    ),
+
+    constat(
+      'APP-09', 'Sessions serveur et barrière d’accès au site hebdomadaire',
+      'INFO', 'Authentification',
+      'Le cookie de session (HttpOnly, SameSite=Lax, Secure en HTTPS, sans date d’expiration) est adossé à une session MySQL : inactivité 15 min, maximum 8 h, révocation réelle à la déconnexion et sur changement de mot de passe. Avant la page de login, le navigateur exige les identifiants Basic du personnel, renouvelés chaque lundi et envoyés par e-mail.',
+      'server/src/services/sessionService.js, siteAccessService.js, tests/security-auth.test.js.',
+      'Conserver TRUSTED_PROXIES à jour lors de tout changement de reverse proxy ; renseigner TURNSTILE_SECRET en production.'
       , 'CORRIGE'
     ),
 

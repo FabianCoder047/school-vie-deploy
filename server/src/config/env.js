@@ -54,6 +54,56 @@ module.exports = {
     lockMinutes: Number(process.env.LOGIN_LOCK_MINUTES || 30),
   },
 
+  // Session serveur : cookie de session (sans date d'expiration) + limites
+  // d'inactivité / durée absolue vérifiées côté serveur à chaque requête.
+  session: {
+    cookieName: 'school_vie_session',
+    cookieSecure: process.env.COOKIE_SECURE
+      ? String(process.env.COOKIE_SECURE) === 'true'
+      : process.env.NODE_ENV === 'production',
+    inactivityMinutes: Number(process.env.SESSION_INACTIVITY_MINUTES || 15),
+    absoluteHours: Number(process.env.SESSION_ABSOLUTE_HOURS || 8),
+  },
+
+  // Proxy de confiance : liste d'IP/CIDR séparés par des virgules, ou un
+  // nombre de sauts (ex. "1") si le réseau garantit que seul le proxy peut
+  // joindre l'application. Défaut : aucune confiance en X-Forwarded-For.
+  trustedProxies: (() => {
+    const brut = String(process.env.TRUSTED_PROXIES || '').trim();
+    if (!brut) return false;
+    if (/^\d+$/.test(brut)) return Number(brut);
+    return brut.split(',').map((s) => s.trim()).filter(Boolean);
+  })(),
+
+  bruteForce: {
+    ipWindowMinutes: 15,
+    ipMaxFailures: Number(process.env.BRUTE_IP_MAX_FAILURES || 5),
+    ipBlockMinutes: Number(process.env.BRUTE_IP_BLOCK_MINUTES || 15),
+    accountWindowMinutes: 15,
+    accountCaptchaThreshold: Number(process.env.BRUTE_ACCOUNT_CAPTCHA_THRESHOLD || 5),
+    globalWindowMinutes: 15,
+    globalMaxFailures: Number(process.env.BRUTE_GLOBAL_MAX_FAILURES || 100),
+    globalSurgeRatio: Number(process.env.BRUTE_GLOBAL_SURGE_RATIO || 3),
+    globalMinSurge: Number(process.env.BRUTE_GLOBAL_MIN_SURGE || 30),
+    globalBlockMinutes: 15,
+    sprayDistinctAccounts: Number(process.env.BRUTE_SPRAY_ACCOUNTS || 5),
+    sprayWindowMinutes: 30,
+    captchaMinutes: Number(process.env.BRUTE_CAPTCHA_MINUTES || 5),
+    turnstileSecret: process.env.TURNSTILE_SECRET || '',
+  },
+
+  // Barrière d'accès au site (Basic Auth du navigateur) : identifiants
+  // renouvelés chaque lundi et envoyés par e-mail au personnel.
+  siteAccess: {
+    enabled: String(process.env.SITE_ACCESS_ENABLED ?? 'true') === 'true',
+    realm: process.env.SITE_ACCESS_REALM || "EPL ENFANTS DE L'ESPOIR - espace personnel",
+    usernamePrefix: process.env.SITE_ACCESS_USERNAME_PREFIX || 'personnel',
+    cookieName: 'school_vie_gate',
+  },
+
+  passwordBreachCheck: String(process.env.PASSWORD_BREACH_CHECK ?? (process.env.NODE_ENV === 'production')) === 'true',
+  securityAlertEmail: process.env.SECURITY_ALERT_EMAIL || '',
+
   smtp: {
     // 'smtp' (Gmail/Brevo), 'resend' ou 'brevo' (API HTTPS — indispensable
     // sur les plans gratuits Render qui bloquent les ports SMTP 25/465/587).

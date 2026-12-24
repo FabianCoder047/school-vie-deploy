@@ -39,6 +39,25 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Définir JWT_REFRESH_SECRET dans .env}
       JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
       JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      # Sessions serveur (cookie sans expiration + limites côté serveur)
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      SESSION_INACTIVITY_MINUTES: ${SESSION_INACTIVITY_MINUTES:-15}
+      SESSION_ABSOLUTE_HOURS: ${SESSION_ABSOLUTE_HOURS:-8}
+      # Faire confiance à X-Forwarded-For uniquement depuis Caddy sur loopback
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1,::1,::ffff:127.0.0.1}
+      # Force brute persistante + mots de passe divulgués
+      BRUTE_IP_MAX_FAILURES: ${BRUTE_IP_MAX_FAILURES:-5}
+      BRUTE_IP_BLOCK_MINUTES: ${BRUTE_IP_BLOCK_MINUTES:-15}
+      BRUTE_ACCOUNT_CAPTCHA_THRESHOLD: ${BRUTE_ACCOUNT_CAPTCHA_THRESHOLD:-5}
+      BRUTE_GLOBAL_MAX_FAILURES: ${BRUTE_GLOBAL_MAX_FAILURES:-100}
+      BRUTE_SPRAY_ACCOUNTS: ${BRUTE_SPRAY_ACCOUNTS:-5}
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
+      SECURITY_ALERT_EMAIL: ${SECURITY_ALERT_EMAIL:-}
+      # Barrière Basic hebdomadaire (identifiants envoyés au personnel)
+      SITE_ACCESS_ENABLED: ${SITE_ACCESS_ENABLED:-true}
+      SITE_ACCESS_REALM: ${SITE_ACCESS_REALM:-EPL ENFANTS DE L'ESPOIR - espace personnel}
+      SITE_ACCESS_USERNAME_PREFIX: ${SITE_ACCESS_USERNAME_PREFIX:-personnel}
+      PASSWORD_BREACH_CHECK: ${PASSWORD_BREACH_CHECK:-true}
 
       # --- Admin créé uniquement s'il n'existe pas déjà ---
       ADMIN_EMAIL: ${ADMIN_EMAIL:?Définir ADMIN_EMAIL dans .env}

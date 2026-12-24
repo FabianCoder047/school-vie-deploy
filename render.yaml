@@ -62,6 +62,33 @@ services:
         value: "5"
       - key: LOGIN_LOCK_MINUTES
         value: "30"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SESSION_INACTIVITY_MINUTES
+        value: "15"
+      - key: SESSION_ABSOLUTE_HOURS
+        value: "8"
+      # Le conteneur Render n'est joignable que via le proxy de la plateforme :
+      # 1 saut de confiance pour lire l'IP réelle du client.
+      - key: TRUSTED_PROXIES
+        value: "1"
+      - key: BRUTE_IP_MAX_FAILURES
+        value: "5"
+      - key: BRUTE_IP_BLOCK_MINUTES
+        value: "15"
+      - key: BRUTE_ACCOUNT_CAPTCHA_THRESHOLD
+        value: "5"
+      - key: BRUTE_GLOBAL_MAX_FAILURES
+        value: "100"
+      - key: BRUTE_SPRAY_ACCOUNTS
+        value: "5"
+      # Barrière Basic hebdomadaire (identifiants envoyés au personnel)
+      - key: SITE_ACCESS_ENABLED
+        value: "true"
+      - key: SITE_ACCESS_USERNAME_PREFIX
+        value: "personnel"
+      - key: PASSWORD_BREACH_CHECK
+        value: "true"
 
       # --- Comptes admin créés uniquement s'ils n'existent pas ---
       - key: ADMIN_EMAIL

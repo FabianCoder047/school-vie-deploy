@@ -14,6 +14,11 @@ const pool = mysql.createPool({
   queueLimit: 0,
   decimalNumbers: false, // les DECIMAL restent des chaînes : aucun flottant sur les montants
   ...(env.db.ssl ? { ssl: env.db.ssl } : {}),
+  // Développement local sans TLS uniquement (caching_sha2_password) ;
+  // jamais activé en production TLS.
+  ...(String(process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL || 'false') === 'true'
+    ? { allowPublicKeyRetrieval: true }
+    : {}),
 });
 
 module.exports = pool;

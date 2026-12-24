@@ -7,6 +7,8 @@ const sauvegarde = require('../controllers/sauvegardeController');
 const journal = require('../controllers/journalController');
 const securite = require('../controllers/securiteController');
 const { validate } = require('../middlewares/validate');
+const { authLimiter } = require('../middlewares/rateLimit');
+const { protegerCreationCompte } = require('../middlewares/bruteForce');
 const { uploadBackupMemory, multerErrorHandler } = require('../middlewares/upload');
 const {
   cycleSchema, classeSchema, matiereSchema, anneeAcademiqueSchema,
@@ -14,6 +16,7 @@ const {
 } = require('../validators/configurationValidators');
 const maintenance = require('../controllers/maintenanceController');
 const { generationSauvegardeSchema } = require('../validators/sauvegardeValidators');
+const siteAccess = require('../services/siteAccessService');
 
 const router = express.Router();
 
@@ -40,9 +43,20 @@ router.post('/annees-academiques/:id/courante', controleur.definirAnneeCourante)
 
 /* Paramètres de l'école : déplacés vers l'espace Directeur. */
 
+/* Barrière d'accès au site (identifiants hebdomadaires) */
+router.get('/site-access', async (_req, res, next) => {
+  try { res.json(await siteAccess.etat()); } catch (err) { next(err); }
+});
+router.post('/site-access/rotate', async (_req, res, next) => {
+  try {
+    const resultat = await siteAccess.renouveler({ force: true });
+    res.json({ rotated: true, ...resultat });
+  } catch (err) { next(err); }
+});
+
 /* Comptes Directeur */
 router.get('/directeurs', comptes.lister);
-router.post('/directeurs', validate(creationCompteSchema), comptes.creer);
+router.post('/directeurs', authLimiter, protegerCreationCompte('REGISTER', validate(creationCompteSchema), comptes.creer));
 router.patch('/directeurs/:id/statut', validate(statutCompteSchema), comptes.setStatut);
 router.post('/directeurs/:id/renvoyer-identifiants', comptes.renvoyerIdentifiants);
 

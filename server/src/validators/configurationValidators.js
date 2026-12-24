@@ -57,6 +57,9 @@ const creationCompteSchema = z.object({
   prenom: z.string().trim().min(1, 'Le prénom est requis.').max(100),
   email: z.string().trim().email('Adresse e-mail invalide.').max(190).optional().nullable().or(z.literal('')),
   telephone: z.string().trim().max(30).optional().nullable().or(z.literal('')),
+  captchaId: z.string().max(128).optional(),
+  captchaAnswer: z.string().max(32).optional(),
+  captchaToken: z.string().max(2048).optional(),
 }).refine((data) => (data.email && data.email !== '') || (data.telephone && data.telephone !== ''), {
   message: 'Un e-mail ou un téléphone est requis.',
   path: ['email'],

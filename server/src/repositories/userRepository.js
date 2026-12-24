@@ -54,6 +54,18 @@ async function updatePassword(userId, passwordHash) {
   );
 }
 
+async function listStaffEmails() {
+  const [rows] = await pool.query(
+    "SELECT DISTINCT email FROM users WHERE role IN ('DIRECTEUR','SECRETAIRE','PROFESSEUR','COMPTABLE') AND is_active = 1 AND email IS NOT NULL AND email <> ''"
+  );
+  return rows.map((r) => r.email);
+}
+
+async function listAdminEmails() {
+  const [rows] = await pool.query("SELECT email FROM users WHERE role = 'ADMIN' AND is_active = 1 AND email IS NOT NULL");
+  return rows.map((r) => r.email);
+}
+
 module.exports = {
   findWithSecretsByIdentifier,
   findWithSecretsById,
@@ -61,4 +73,6 @@ module.exports = {
   recordFailedLogin,
   resetFailedLogin,
   updatePassword,
+  listStaffEmails,
+  listAdminEmails,
 };

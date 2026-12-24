@@ -24,6 +24,17 @@ process.env.JWT_ACCESS_SECRET = 'test-access-secret-' + 'a'.repeat(40);
 process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-' + 'b'.repeat(40);
 process.env.LOGIN_MAX_ATTEMPTS = '5';
 process.env.LOGIN_LOCK_MINUTES = '30';
+process.env.PASSWORD_BREACH_CHECK = 'false';
+// En test, le harnais joue le rôle d'un proxy de confiance sur loopback :
+// les tests peuvent ainsi simuler plusieurs IP via X-Forwarded-For.
+// Les tests de falsification construisent une app avec trustProxy:false.
+process.env.TRUSTED_PROXIES = process.env.TEST_TRUSTED_PROXIES ?? '127.0.0.1,::1,::ffff:127.0.0.1';
+process.env.COOKIE_SECURE = 'false';
+// Suite historique : la barrière Basic est testée explicitement dans
+// security-auth.test.js via `app({ siteAccessEnabled: true })`.
+process.env.SITE_ACCESS_ENABLED = process.env.TEST_SITE_ACCESS_ENABLED ?? 'false';
+// MySQL local sans TLS (caching_sha2_password) : autorise la clé publique RSA.
+process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL = 'true';
 
 const mysql = require('mysql2/promise');
 
@@ -33,6 +44,7 @@ async function query(sql, params = [], withDb = true) {
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
+    allowPublicKeyRetrieval: true,
   };
   if (withDb) config.database = process.env.DB_NAME || 'school_vie_test_db_004774';
   const conn = await mysql.createConnection(config);
@@ -63,9 +75,32 @@ async function supprimerBase() {
   await query(`DROP DATABASE IF EXISTS \`${process.env.DB_NAME}\``, [], false);
 }
 
-function app() {
-  delete require.cache[require.resolve('../src/app')];
+function app({ trustProxy, siteAccessEnabled } = {}) {
+  if (trustProxy !== undefined) process.env.TRUSTED_PROXIES = trustProxy;
+  if (siteAccessEnabled !== undefined) process.env.SITE_ACCESS_ENABLED = String(siteAccessEnabled);
+  for (const rel of [
+    '../src/config/env',
+    '../src/app',
+    '../src/middlewares/siteAccess',
+    '../src/services/siteAccessService',
+    '../src/services/sessionService',
+  ]) {
+    delete require.cache[require.resolve(rel)];
+  }
   return require('../src/app');
 }
 
-module.exports = { creerBase, supprimerBase, app, query, request };
+/** Remet à zéro les compteurs/blocages de force brute entre les scénarios de test. */
+async function resetBruteForce() {
+  await query('DELETE FROM auth_rate_events');
+  await query('DELETE FROM auth_blocks');
+  await query('DELETE FROM captcha_challenges');
+  await query('DELETE FROM auth_alerts');
+}
+
+/** Supprime la barrière courante (la prochaine requête en génère une nouvelle). */
+async function resetSiteAccess() {
+  await query('DELETE FROM site_access');
+}
+
+module.exports = { creerBase, supprimerBase, app, query, request, resetBruteForce, resetSiteAccess };

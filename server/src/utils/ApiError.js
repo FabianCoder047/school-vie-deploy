@@ -12,6 +12,16 @@ class ApiError extends Error {
   static notFound(msg = 'Ressource introuvable.', code) { return new ApiError(404, msg, code); }
   static conflict(msg, code) { return new ApiError(409, msg, code); }
   static locked(msg, code) { return new ApiError(423, msg, code); }
+  static tooManyRequests(msg, code = 'RATE_LIMITED', retryAfter = null) {
+    const err = new ApiError(429, msg, code);
+    err.retryAfter = retryAfter;
+    return err;
+  }
+  static captchaRequired(msg = 'Vérification supplémentaire requise.', challenge = null) {
+    const err = new ApiError(428, msg, 'CAPTCHA_REQUIRED');
+    err.captcha = challenge;
+    return err;
+  }
   static serviceUnavailable(msg = 'Service temporairement indisponible.', code = 'SERVICE_UNAVAILABLE') {
     return new ApiError(503, msg, code);
   }

@@ -5,7 +5,6 @@ const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
-const jwt = require('jsonwebtoken');
 const env = require('./config/env');
 const { globalLimiter } = require('./middlewares/rateLimit');
 const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
@@ -25,10 +24,14 @@ const parentRoutes = require('./routes/parentRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const { notificationsRouter, directeurDocumentsRouter } = require('./routes/notificationRoutes');
 const { DOSSIER_UPLOADS } = require('./config/uploads');
+const { validateUploadAccess } = require('./middlewares/validateUploadAccess');
+const { siteAccessGuard } = require('./middlewares/siteAccess');
 
 const app = express();
 
-app.set('trust proxy', 1);
+// Ne faire confiance à X-Forwarded-For que si le proxy est explicitement
+// déclaré dans TRUSTED_PROXIES (IP/CIDR ou nombre de sauts sur réseau fermé).
+app.set('trust proxy', env.trustedProxies);
 app.disable('x-powered-by');
 
 app.use(
@@ -60,12 +63,15 @@ app.use(
 app.use(
   cors({
     origin: env.clientUrl,
-    credentials: false,
+    credentials: true, // cookie HttpOnly de session (origine explicitement autorisée)
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     exposedHeaders: ['Content-Disposition'], // le front lit le nom de fichier du PDF
   })
 );
+
+// Barrière Basic du navigateur : avant même la SPA / la page de connexion.
+app.use(siteAccessGuard);
 
 app.use(express.json({ limit: '2mb' }));
 app.use(globalLimiter);
@@ -85,17 +91,7 @@ fs.mkdirSync(DOSSIER_UPLOADS, { recursive: true });
 // balises <img> ne peuvent pas envoyer d'en-tête Authorization.
 app.use('/uploads', (req, res, next) => {
   if (req.path.startsWith('/logo/')) return next();
-  const autorisation = String(req.headers.authorization || '');
-  const token = req.query.token || (autorisation.startsWith('Bearer ') ? autorisation.slice(7) : '');
-  if (!token) {
-    return res.status(401).json({ message: 'Authentification requise.', code: 'AUTH_REQUIRED' });
-  }
-  try {
-    jwt.verify(String(token), env.jwt.accessSecret);
-    return next();
-  } catch {
-    return res.status(401).json({ message: 'Session invalide ou expirée.', code: 'AUTH_REQUIRED' });
-  }
+  return validateUploadAccess(req, res, next);
 });
 app.use('/uploads', express.static(DOSSIER_UPLOADS, { maxAge: '7d', index: false }));
 

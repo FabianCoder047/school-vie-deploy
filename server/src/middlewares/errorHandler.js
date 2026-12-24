@@ -9,6 +9,11 @@ function errorHandler(err, req, res, _next) {
     const body = { message: err.message };
     if (err.code) body.code = err.code;
     if (err.errors) body.errors = err.errors;
+    if (err.captcha) body.captcha = err.captcha;
+    if (err.retryAfter) {
+      res.set('Retry-After', String(Math.max(1, Math.ceil(err.retryAfter))));
+      body.retryAfterSeconds = Math.max(1, Math.ceil(err.retryAfter));
+    }
     return res.status(err.status || 500).json(body);
   }
   // Contrainte d'unicité MySQL (1062) : un doublon est un conflit métier,

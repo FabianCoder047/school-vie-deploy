@@ -3,6 +3,7 @@ const env = require('./config/env');
 const pool = require('./config/db');
 const logger = require('./utils/logger');
 const app = require('./app');
+const siteAccess = require('./services/siteAccessService');
 
 const NOM_ECOLE_HISTORIQUE = "Enfants de l'Espoir";
 const NOUVEAU_NOM_ECOLE = "EPL ENFANTS DE L'ESPOIR";
@@ -21,6 +22,15 @@ const NOUVEAU_NOM_ECOLE = "EPL ENFANTS DE L'ESPOIR";
   } catch (err) {
     logger.error('Impossible de se connecter à MySQL au démarrage.', { message: err.message });
     process.exit(1);
+  }
+
+  // Renouvellement hebdomadaire (lundi) des identifiants d'accès au site :
+  // rattrape toute rotation manquée (redémarrage / mise en veille) puis
+  // vérifie toutes les 10 minutes.
+  if (env.siteAccess.enabled) {
+    await siteAccess.verifierEtRenouvelerSiDu();
+    const minuteur = setInterval(() => { siteAccess.verifierEtRenouvelerSiDu(); }, 10 * 60 * 1000);
+    minuteur.unref();
   }
 
   app.listen(env.port, () => {

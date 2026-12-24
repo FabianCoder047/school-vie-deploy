@@ -32,6 +32,9 @@ function splitStatements(sql) {
     multipleStatements: false,
     ...(baseDejaCreee ? { database: dbName } : {}),
     ...(String(process.env.DB_SSL || 'false') === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
+    ...(String(process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL || 'false') === 'true'
+      ? { allowPublicKeyRetrieval: true }
+      : {}),
   });
 
   try {
