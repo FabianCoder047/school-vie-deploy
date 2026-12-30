@@ -178,7 +178,7 @@ test('renouvellement du lundi : nouveaux identifiants envoyés au personnel, anc
 
   // Les e-mails du personnel ont bien reçu les nouveaux identifiants.
   const logs = logger.recent(200).join('\n');
-  for (const email of ['dir-sec@test.local', 'sec-sec@test.local', 'comp-sec@test.local', 'prof-sec@test.local']) {
+  for (const email of ['admin@test.local', 'dir-sec@test.local', 'sec-sec@test.local', 'comp-sec@test.local', 'prof-sec@test.local']) {
     assert.ok(logs.includes(`À: ${email}`), `e-mail envoyé à ${email}`);
   }
   const nouveaux = lireIdentifiantsDuMail();

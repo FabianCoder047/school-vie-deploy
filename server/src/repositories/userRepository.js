@@ -54,9 +54,12 @@ async function updatePassword(userId, passwordHash) {
   );
 }
 
+/** Destinataires des identifiants hebdomadaires d'accès au site.
+ *  L'ADMIN est inclus en filet de sécurité : avant la création du personnel,
+ *  c'est le seul compte susceptible de recevoir les identifiants. */
 async function listStaffEmails() {
   const [rows] = await pool.query(
-    "SELECT DISTINCT email FROM users WHERE role IN ('DIRECTEUR','SECRETAIRE','PROFESSEUR','COMPTABLE') AND is_active = 1 AND email IS NOT NULL AND email <> ''"
+    "SELECT DISTINCT email FROM users WHERE role IN ('ADMIN','DIRECTEUR','SECRETAIRE','PROFESSEUR','COMPTABLE') AND is_active = 1 AND email IS NOT NULL AND email <> ''"
   );
   return rows.map((r) => r.email);
 }
