@@ -90,6 +90,7 @@ COPY server/scripts/ensure-demo.js ./scripts/ensure-demo.js
 COPY server/scripts/seed-demo.js ./scripts/seed-demo.js
 COPY server/scripts/seed-demo-showcase.js ./scripts/seed-demo-showcase.js
 COPY server/scripts/demo-reset.js ./scripts/demo-reset.js
+COPY server/scripts/rotate-site-access.js ./scripts/rotate-site-access.js
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 # L'API tourne avec l'utilisateur non privilégié `node`; seul l'entrypoint
