@@ -83,7 +83,13 @@ else
   log "Utilisation de la base MySQL externe $DB_HOST:$DB_PORT/$DB_NAME"
 fi
 
-# Ni migrations ni seed au réveil : le snapshot embarqué contient déjà le
+# Applique les migrations en attente sur une base existante (le snapshot
+# n'est restauré qu'au tout premier démarrage). Idempotent via
+# schema_migrations : aucun effet si le schéma est déjà à jour.
+log "Vérification des migrations…"
+node src/database/migrate.js
+
+# Ni seed au réveil : le snapshot embarqué contient déjà le
 # schéma et les référentiels. Les comptes admin ne sont créés qu'une seule
 # fois et les comptes existants ne sont pas modifiés.
 if [ "${SEED_DEMO_ON_START:-false}" = "true" ]; then
