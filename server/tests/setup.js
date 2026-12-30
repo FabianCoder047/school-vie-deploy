@@ -33,8 +33,7 @@ process.env.COOKIE_SECURE = 'false';
 // Suite historique : la barrière Basic est testée explicitement dans
 // security-auth.test.js via `app({ siteAccessEnabled: true })`.
 process.env.SITE_ACCESS_ENABLED = process.env.TEST_SITE_ACCESS_ENABLED ?? 'false';
-// MySQL local sans TLS (caching_sha2_password) : autorise la clé publique RSA.
-process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL = 'true';
+
 
 const mysql = require('mysql2/promise');
 
